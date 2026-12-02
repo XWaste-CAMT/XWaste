@@ -12,6 +12,8 @@
   "review_below": 0.6,
   "teach_similarity": 0.86,
   "result_seconds": 3,
+  "_privacy_note": "Photos: the kiosk keeps a photo only when a scan needs staff review (confidence below review_below, or the visitor picked the bin). The photo is deleted once staff review the scan, or after photo_retention_days. Teaching keeps the photo with the taught example.",
+  "photo_retention_days": 7,
   "languages": ["en", "th", "zh", "ko"],
   "language_names": {"en": "EN", "th": "ไทย", "zh": "中文", "ko": "한국어"},
   "bins": {

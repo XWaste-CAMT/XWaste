@@ -137,10 +137,12 @@ function onFrame(r) {
 async function save(best, r, source, chosenBin) {
   busy = true; clearTimeout(timer); setState('saving');   // stop the old result's timer from closing the new one
   const item = best ? best.item : 'unknown';
+  // Privacy: send a photo only when staff will need to review this scan. Confident scans keep just the item and the AI's numbers.
+  const review = !best || best.p < cfg.review_below;
   try {
     const res = await api('/api/scans', { method: 'POST', body: {
       item, label: best?.label, confidence: best ? best.p : null, source, bin: chosenBin,
-      thumb: r ? ai.thumb(r.canvas) : undefined, embedding: r ? r.embedding : undefined } });
+      thumb: r && review ? ai.thumb(r.canvas) : undefined, embedding: r ? r.embedding : undefined } });
     busy = false; showResult(item, best, res);
   } catch (e) { toast('Could not save the scan: ' + e.message, true); busy = false; setState('ready'); }
 }

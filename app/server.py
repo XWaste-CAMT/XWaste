@@ -73,6 +73,19 @@ def init_db():
         for col, typ in NEW_SCAN_COLUMNS.items():
             if col not in have:
                 c.execute(f"ALTER TABLE scans ADD COLUMN {col} {typ}")
+        purge_photos(c, load_config())
+
+
+def needs_review(cfg, confidence):
+    """A scan needs staff review when the AI was unsure or the visitor picked the bin."""
+    return confidence is None or confidence < float(cfg["review_below"])
+
+
+def purge_photos(c, cfg):
+    """Privacy: keep scan photos only while they wait for review, and never past photo_retention_days."""
+    cutoff = (datetime.now() - timedelta(days=int(cfg.get("photo_retention_days", 7)))).isoformat(timespec="seconds")
+    c.execute("UPDATE scans SET thumb=NULL WHERE thumb IS NOT NULL AND"
+              " (reviewed=1 OR (confidence IS NOT NULL AND confidence>=?) OR ts<?)", (float(cfg["review_below"]), cutoff))
 
 
 def now():
@@ -168,6 +181,7 @@ def create_scan(body, simulated=False, ts=None):
     if conf is not None:
         conf = max(0.0, min(1.0, float(conf)))
     label = str(body.get("label") or "")[:120] or None
+    thumb = clean_thumb(body.get("thumb")) if needs_review(cfg, conf) else None   # confident scans keep no photo
     token = secrets.token_urlsafe(9)
     pts = int(cfg["points_per_scan"])
     with db() as c:
@@ -175,9 +189,10 @@ def create_scan(body, simulated=False, ts=None):
             "INSERT INTO scans(ts,location,item,label,bin,confidence,source,points,claim_token,simulated,thumb,embedding)"
             " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
             (ts or now(), location, item, label, bin_, conf, source, pts, token, 1 if simulated else 0,
-             clean_thumb(body.get("thumb")), clean_embedding(body.get("embedding"))),
+             thumb, clean_embedding(body.get("embedding"))),
         )
         sid = cur.lastrowid
+        purge_photos(c, cfg)
     return {"id": sid, "bin": bin_, "points": pts, "token": token}
 
 
@@ -195,11 +210,11 @@ def review_scan(sid, body, confirm=False):
             raise ApiError(404, "scan not found")
         if confirm:
             item, b = s["item"], s["bin"]
-            c.execute("UPDATE scans SET reviewed=1 WHERE id=?", (sid,))
+            c.execute("UPDATE scans SET reviewed=1, thumb=NULL WHERE id=?", (sid,))
         else:
             item = body.get("item")
             b = item_bin(cfg, item, body.get("bin"))
-            c.execute("UPDATE scans SET corrected_item=?, corrected_bin=?, reviewed=1 WHERE id=?", (item, b, sid))
+            c.execute("UPDATE scans SET corrected_item=?, corrected_bin=?, reviewed=1, thumb=NULL WHERE id=?", (item, b, sid))
         ex = None
         if body.get("teach"):
             if not s["embedding"]:

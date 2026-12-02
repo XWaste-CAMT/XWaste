@@ -120,7 +120,7 @@
     const said = sel.item === 'unknown' ? 'The AI was not sure, so the visitor chose a bin.' : `The AI said <b>${esc(iname(sel.item))}</b> (${conf}% sure).`;
     const b = pick ? cfg.bins[binOf(pick)] : null;
     el.innerHTML = `<h2>Teach the model</h2>
-      ${sel.thumb ? `<img class="photo" src="${esc(sel.thumb)}" alt="Photo from the scan">` : `<div class="photo">No photo (sample data)</div>`}
+      ${sel.thumb ? `<img class="photo" src="${esc(sel.thumb)}" alt="Photo from the scan">` : `<div class="photo">${sel.simulated ? 'No photo (sample data)' : 'No photo kept'}</div>`}
       <div class="sub" style="color:var(--ink)">${said} <span style="color:var(--mute)">What is it really?</span></div>
       <div class="choices">${Object.entries(cfg.items).filter(([k]) => k !== 'unknown').map(([k, it]) =>
         `<button data-k="${k}" aria-pressed="${pick === k}">${icon(it.icon)}<span>${esc(it.name.en)}</span></button>`).join('')}</div>
@@ -130,7 +130,8 @@
         <button class="btn ghost" id="saveOnly" ${pick ? '' : 'disabled'}>Save only</button>
       </div>
       ${sel.item !== 'unknown' && !sel.reviewed ? `<button class="btn ghost" id="looksRight">The AI was right</button>` : ''}
-      <p class="sub">${sel.learnable ? 'Teaching stores this photo’s AI fingerprint so stations recognise the same object next time.' : 'This scan has no photo data, so it can be corrected but not taught.'}</p>`;
+      <p class="sub">${sel.learnable ? 'Teaching stores this photo’s AI fingerprint so stations recognise the same object next time. The photo itself is kept with the example, so don’t teach photos that show a person.' : 'This scan has no photo data, so it can be corrected but not taught.'}</p>
+      <p class="sub">Privacy: photos are kept only for scans that need review, and are deleted once reviewed or after ${cfg.photo_retention_days ?? 7} days.</p>`;
     el.querySelector('.choices').onclick = e => { const x = e.target.closest('button[data-k]'); if (x) { pick = x.dataset.k; renderTeach(); } };
     const send = async (teach) => {
       try {
