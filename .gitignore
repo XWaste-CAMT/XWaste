@@ -19,3 +19,7 @@ app/data/*.db-shm
 .vscode/
 .idea/
 .env
+
+# Node / Vite (npm install, npm run build)
+node_modules/
+app/dist/

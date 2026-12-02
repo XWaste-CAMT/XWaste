@@ -3,14 +3,14 @@
      state.js    shared state            strings.js  text in every language    i18n.js   translation helpers
      render.js   main screen             camera.js   webcam + classify loop    scan.js   when to save / ask
      overlays.js result + "which bin?"   visit.js    one QR per visit          staff.js  gear menu + heartbeat */
-import { createClassifier } from '/ai.js';
+import { createClassifier } from './ai.js';
+import { api, store } from './common.js';
 import { $, S } from './kiosk/state.js';
 import { renderChrome, setState } from './kiosk/render.js';
 import { backToReady } from './kiosk/overlays.js';
 import { kick, startCam } from './kiosk/camera.js';
 import { beat, bindStaffControls, updateModelLine } from './kiosk/staff.js';
 
-const { api, store } = RS;
 
 $('#result').onclick = backToReady;
 bindStaffControls();

@@ -1,11 +1,12 @@
 """HTTP: static files, page aliases, the /claim/ redirect and the JSON API routes."""
 import json
+import os
 import sys
 import traceback
 from http.server import SimpleHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
-from .config import PORT, STATIC, ApiError, lan_ip, load_config
+from .config import PORT, STATIC, VENDOR, ApiError, lan_ip, load_config
 from .demo import add_demo_data, remove_demo_data
 from .examples import delete_example, list_examples
 from .scans import create_scan, list_scans, review_scan
@@ -29,6 +30,16 @@ class Handler(SimpleHTTPRequestHandler):
         line = str(args[0]) if args else ""
         if "/api/" in line and "heartbeat" not in line:
             sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
+
+    def translate_path(self, path):
+        # /vendor/... comes straight from app/web/public/vendor (not copied into dist). Reuses the standard path checks.
+        if urlparse(path).path.startswith("/vendor/"):
+            saved, self.directory = self.directory, os.path.dirname(VENDOR)
+            try:
+                return super().translate_path(path)
+            finally:
+                self.directory = saved
+        return super().translate_path(path)
 
     def end_headers(self):
         p = self.path

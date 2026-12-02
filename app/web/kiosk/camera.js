@@ -3,8 +3,7 @@ import { $, S, SCANNING } from './state.js';
 import { renderCopy, setState, toast } from './render.js';
 import { onFrame } from './scan.js';
 import { beat } from './staff.js';
-
-const { store } = RS;
+import { store } from '../common.js';
 
 export async function startCam() {
   S.camStarting = true; renderCopy();

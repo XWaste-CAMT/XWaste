@@ -1,18 +1,26 @@
 /* In-browser classifier: MobileCLIP-S0 zero-shot over the text prompts in config.json,
    plus nearest-neighbour matching against examples staff have taught. Runs fully offline. */
-import { env, AutoTokenizer, CLIPTextModelWithProjection, AutoProcessor, CLIPVisionModelWithProjection, RawImage }
-  from '/vendor/transformers/transformers.min.js';
-
-env.allowRemoteModels = false;
-env.allowLocalModels = true;
-env.localModelPath = '/vendor/models/';
-env.backends.onnx.wasm.wasmPaths = '/vendor/transformers/';
+// The vendored transformers.js (v3.7.1), its WASM runtime and the MobileCLIP model live in public/vendor and are served
+// as-is, not bundled by Vite. A dynamic import that Vite leaves alone loads the same file the page always used.
+// It must be a full URL: the Vite dev server rewrites imports starting with '/' (adds ?import) and then refuses public files.
+const TRANSFORMERS_URL = '/vendor/transformers/transformers.min.js';
+let RawImage;
+async function loadTransformers() {
+  const T = await import(/* @vite-ignore */ new URL(TRANSFORMERS_URL, location.href).href);
+  T.env.allowRemoteModels = false;
+  T.env.allowLocalModels = true;
+  T.env.localModelPath = '/vendor/models/';
+  T.env.backends.onnx.wasm.wasmPaths = '/vendor/transformers/';
+  RawImage = T.RawImage;
+  return T;
+}
 
 const NONE = '_none';
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 const norm = v => { const n = Math.sqrt(dot(v, v)) || 1; return Float32Array.from(v, x => x / n); };
 
 export async function createClassifier(cfg) {
+  const { AutoTokenizer, CLIPTextModelWithProjection, AutoProcessor, CLIPVisionModelWithProjection } = await loadTransformers();
   const id = cfg.model;
   const [tokenizer, textModel, processor, visionModel] = await Promise.all([
     AutoTokenizer.from_pretrained(id),

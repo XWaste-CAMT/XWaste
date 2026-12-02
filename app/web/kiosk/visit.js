@@ -1,8 +1,7 @@
 /* Visit: one QR collects all of a visitor's items. Shown next to the instructions; never blocks the next scan. */
 import { $, S } from './state.js';
 import { t } from './i18n.js';
-
-const { icon, esc, api, qrSvg } = RS;
+import { icon, esc, api, qrSvg } from '../common.js';
 
 export function renderVisit() {
   const el = $('#visit'), visit = S.visit;

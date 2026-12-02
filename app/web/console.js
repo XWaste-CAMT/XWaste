@@ -1,7 +1,8 @@
 /* Staff console: overview dashboard, review & teach, station settings, rewards. */
+import { icon, esc, api, qrSvg, time, ago } from './common.js';
+
 {
   const $ = s => document.querySelector(s);
-  const { icon, esc, api, qrSvg, time, ago } = RS;
   const VIEWS = ['overview', 'review', 'station', 'rewards'];
   let cfg, days = 1, data = null, filter = 'review', rows = [], sel = null, pick = null, refresh = null;
 

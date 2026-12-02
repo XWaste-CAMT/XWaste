@@ -4,8 +4,7 @@ import { renderChrome, showDebug, toast } from './render.js';
 import { showUnsure } from './overlays.js';
 import { save } from './scan.js';
 import { startCam, stopCam } from './camera.js';
-
-const { api, store } = RS;
+import { api, store } from '../common.js';
 
 export function bindStaffControls() {
   /* photo path (staff menu) */

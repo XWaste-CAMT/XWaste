@@ -3,8 +3,7 @@ import { $, S } from './state.js';
 import { iname, otherLang, t, t2 } from './i18n.js';
 import { setState } from './render.js';
 import { save } from './scan.js';
-
-const { icon, esc, tr } = RS;
+import { icon, esc, tr } from '../common.js';
 
 export function showResult(item, best, res) {
   const cfg = S.cfg, lang = S.lang;

@@ -5,7 +5,8 @@ import socket
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the app/ folder
-STATIC = os.path.join(ROOT, "static")
+STATIC = os.path.join(ROOT, "dist")                    # pages built by Vite from app/web (npm run build)
+VENDOR = os.path.join(ROOT, "web", "public", "vendor")  # model, transformers.js, fonts: served as-is at /vendor/
 
 
 DB_PATH = os.path.join(ROOT, "data", "recycle_smart.db")

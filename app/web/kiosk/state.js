@@ -1,5 +1,5 @@
 /* Kiosk state shared by all kiosk modules. One object, so every module sees the same values. */
-const { store } = RS;
+import { store } from '../common.js';
 
 export const $ = s => document.querySelector(s);
 

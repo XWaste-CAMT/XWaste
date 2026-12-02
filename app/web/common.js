@@ -1,4 +1,4 @@
-/* Shared helpers for kiosk, console and wallet pages. */
+/* Shared helpers for kiosk, console and wallet pages. The QR encoder (qrcode) is the vendored script loaded by the page. */
 const RS = (() => {
   // 24x24 stroke pictograms (stroke = currentColor).
   const P = {
@@ -60,3 +60,5 @@ const RS = (() => {
   }
   return { icon, esc, api, store, qrSvg, time, tr, ago };
 })();
+
+export const { icon, esc, api, store, qrSvg, time, tr, ago } = RS;

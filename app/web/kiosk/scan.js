@@ -3,8 +3,7 @@ import { S, SCANNING } from './state.js';
 import { setState, showDebug, toast } from './render.js';
 import { showResult, showUnsure } from './overlays.js';
 import { trackVisit } from './visit.js';
-
-const { api } = RS;
+import { api } from '../common.js';
 
 export function onFrame(r, t0 = performance.now()) {
   showDebug(r);

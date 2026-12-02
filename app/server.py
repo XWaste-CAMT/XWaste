@@ -14,12 +14,17 @@ The code lives in backend/, one module per job:
 """
 from http.server import ThreadingHTTPServer
 
-from backend.config import DB_PATH, HOST, PORT, lan_ip
+import os
+import sys
+
+from backend.config import DB_PATH, HOST, PORT, STATIC, lan_ip
 from backend.db import init_db
 from backend.routes import Handler
 
 
 def main():
+    if not os.path.exists(os.path.join(STATIC, "kiosk.html")):
+        sys.exit("The web pages are not built yet. Run:  npm install  (once, needs internet)  then  npm start")
     init_db()
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     ip = lan_ip()

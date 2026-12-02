@@ -1,7 +1,8 @@
 /* Visitor wallet: claims a scan's QR token, shows balance, redeems at partner shops. */
+import { icon, esc, api, store, tr } from './common.js';
+
 {
   const $ = s => document.querySelector(s);
-  const { icon, esc, api, store, tr } = RS;
   const S = {
     your: { en: 'Your points', th: 'คะแนนของคุณ', zh: '我的积分', ko: '내 포인트' },
     shops: { en: 'Spend at local shops', th: 'ใช้คะแนนที่ร้านค้าท้องถิ่น', zh: '在本地商店使用', ko: '동네 상점에서 사용하기' },

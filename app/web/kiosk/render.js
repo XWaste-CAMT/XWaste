@@ -3,8 +3,7 @@ import { $, S } from './state.js';
 import { HAND } from './strings.js';
 import { iname, otherLang, t, t2 } from './i18n.js';
 import { renderVisit } from './visit.js';
-
-const { icon, esc, tr } = RS;
+import { icon, esc, tr } from '../common.js';
 
 export function toast(msg, err) {
   const el = $('#toast'); el.textContent = msg; el.classList.toggle('err', !!err); el.hidden = false;
