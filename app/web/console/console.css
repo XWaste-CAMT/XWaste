@@ -2,7 +2,7 @@
    toast, sign-in). Tokens and reset: shared/base.css. Each view owns its rules in views/<name>.css. */
 :root{--dark:#121514}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible Next","Noto Sans Thai",system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Inter","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
