@@ -6,3 +6,13 @@
 [hidden]{display:none!important}
 button{cursor:pointer}
 svg{display:block}
+/* Loading placeholders (skeletons): grey shapes with a soft shimmer, used until real content arrives.
+   .skel is the base; .skel-line is a text line, .skel-block a box (set height/width inline), .skel-circle a round one. */
+.skel{display:block;background:#E3E6E1;border-radius:8px;position:relative;overflow:hidden}
+.skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);animation:skel-shimmer 1.4s ease-in-out infinite;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.skel-line{height:14px;border-radius:7px;width:100%}
+.skel-block{min-height:24px}
+.skel-circle{border-radius:50%;aspect-ratio:1}
+@keyframes skel-shimmer{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.skel::after{animation:none;display:none}}

@@ -1,4 +1,4 @@
-/* Recycle Smart mobile app (v2): four tabs: Scan, Map, Rewards, Profile. This file wires the screens together.
+/* WasteGuide mobile app (v2): four tabs: Scan, Map, Rewards, Profile. This file wires the screens together.
    The work is in mobile/:
      state.js  shared state + helpers      strings/  text in every language, one file per area    geo.js  the user's location
      scan/     photo -> AI -> bin           map/      Leaflet + OpenStreetMap map, bin sheet, nearest bin
@@ -75,7 +75,7 @@ function route() {
 (async () => {
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = icon(el.dataset.i); });
   try { S.cfg = await api('/api/config'); }
-  catch { document.body.innerHTML = '<p style="padding:32px;font:18px system-ui">Cannot reach the Recycle Smart server. Start it with: npm start</p>'; return; }
+  catch { document.body.innerHTML = '<p style="padding:32px;font:18px system-ui">Cannot reach the WasteGuide server. Start it with: npm start</p>'; return; }
   if (!S.cfg.languages.includes(S.lang)) S.lang = 'en';
   chrome();
   initScan(); initMap(); initReward(); initProfile();

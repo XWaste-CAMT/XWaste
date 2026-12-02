@@ -1,4 +1,4 @@
-/* Recycle Smart mobile app: page layout only (phone frame, top bar, tabs, toast). Phone-first; on wider screens the app
+/* WasteGuide mobile app: page layout only (phone frame, top bar, tabs, toast). Phone-first; on wider screens the app
    sits in a 390 x 844 phone frame. Shared tokens and reset: shared/base.css. Components used by more than one screen:
    ui.css. Each screen owns its rules: scan/scan.css, map/map.css, report/report.css. */
 :root{--bad:#B3261E;--blue:#1A73E8;--tabh:64px}

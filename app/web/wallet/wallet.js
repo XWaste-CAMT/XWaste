@@ -19,7 +19,7 @@ import { icon } from '../shared/icons.js';
     all: { en: 'You can use every reward. Nice work!', th: 'แลกได้ทุกรางวัลแล้ว เยี่ยมมาก!', zh: '所有奖励都可兑换，太棒了！', ko: '모든 리워드를 사용할 수 있어요!' },
     use: { en: 'Use {n}', th: 'ใช้ {n}', zh: '使用 {n}', ko: '{n} 사용' },
     pts: { en: '{n} pts', th: '{n} คะแนน', zh: '{n} 分', ko: '{n}P' },
-    empty: { en: 'Nothing yet. Sort an item at a Recycle Smart station.', th: 'ยังไม่มี ลองแยกขยะที่สถานี Recycle Smart', zh: '暂无记录。去 Recycle Smart 站分类垃圾吧。', ko: '아직 없어요. Recycle Smart 스테이션에서 분리배출해 보세요.' },
+    empty: { en: 'Nothing yet. Sort an item at a WasteGuide station.', th: 'ยังไม่มี ลองแยกขยะที่สถานี WasteGuide', zh: '暂无记录。去 WasteGuide 站分类垃圾吧。', ko: '아직 없어요. WasteGuide 스테이션에서 분리배출해 보세요.' },
     sorted: { en: 'Sorted', th: 'แยกขยะ', zh: '分类', ko: '분리배출' },
     reward: { en: 'Your reward', th: 'รางวัลของคุณ', zh: '你的奖励', ko: '내 리워드' },
     show: { en: 'Show this code to the staff', th: 'ให้พนักงานดูรหัสนี้', zh: '请向店员出示此码', ko: '직원에게 이 코드를 보여주세요' },
@@ -75,7 +75,6 @@ import { icon } from '../shared/icons.js';
 
   $('#lang').innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${v}</option>`).join('');
   $('#lang').onchange = e => { lang = e.target.value; store.set('rs.wlang', lang); render(); };
-  $('#logo').innerHTML = icon('logo', '', 2.2);
   $('#shops').onclick = async e => {
     const b = e.target.closest('button[data-s]'); if (!b) return;
     b.disabled = true;
@@ -101,7 +100,7 @@ import { icon } from '../shared/icons.js';
         catch (err) { banner('err', t('oops'), err.status === 409 ? t('used') : t('bad')); }
         history.replaceState(null, '', '/wallet');
       }
-    } catch (e) { banner('err', t('oops'), t('nosrv')); }
+    } catch (e) { banner('err', t('oops'), t('nosrv')); $('#bal').textContent = '–'; $('#shops').innerHTML = ''; $('#hist').innerHTML = ''; }   // no skeleton is left behind
     render();
   })();
 }

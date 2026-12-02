@@ -103,3 +103,6 @@ a.kpi:hover{outline:2px solid var(--line)}
 /* Districts map key: the dashed swatch matches the tourist-zone circles (dashed #121514 outline, no fill). */
 .zkey{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.9);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;color:var(--ink);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .zkey-sw{width:16px;height:16px;border-radius:50%;border:1.5px dashed #121514;flex:none}
+
+/* the app icon in the header */
+.brand-img{width:32px;height:32px;border-radius:9px;flex:none}

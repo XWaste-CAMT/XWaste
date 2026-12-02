@@ -4,7 +4,7 @@ import './review.css';
 import './review-examples.css';
 import { api, esc, time } from '../../shared/api.js';
 import { icon } from '../../shared/icons.js';
-import { $, C, toast, binOf, iname, chip, setBadge } from '../state.js';
+import { $, C, toast, binOf, iname, chip, setBadge, skelRows } from '../state.js';
 
 const html = () => `
   <div class="head"><div><h1>AI review</h1><p class="sub">Check unsure scans. Correct one and the AI learns that object.</p></div></div>
@@ -15,11 +15,11 @@ const html = () => `
         <button data-f="all" aria-pressed="false">All scans</button>
         <button data-f="corrected" aria-pressed="false">Corrected</button>
       </div>
-      <div class="table" id="rows"></div>
+      <div class="table" id="rows"><div style="padding:0 16px">${skelRows(5, 44)}</div></div>
     </div>
     <aside class="card teach" id="teach" aria-label="Teach the model"></aside>
   </div>
-  <section class="card"><h2>Taught examples</h2><p class="sub">Objects staff confirmed. The mobile app matches new photos against these first.</p><div class="gallery" id="examples"></div></section>`;
+  <section class="card"><h2>Taught examples</h2><p class="sub">Objects staff confirmed. The mobile app matches new photos against these first.</p><div class="gallery" id="examples">${skelRows(1, 80)}</div></section>`;
 
 function badge(n) { setBadge('review', n); $('#fCount').textContent = n ? '· ' + n : ''; }
 

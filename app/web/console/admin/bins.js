@@ -2,18 +2,18 @@
    the add-bin form. Data: /api/bins. Bins are real only (OpenStreetMap import or added here), never sample data. */
 import './bins.css';
 import { api, esc } from '../../shared/api.js';
-import { $, C, toast, kpi, PROBLEMS } from '../state.js';
+import { $, C, toast, kpi, PROBLEMS, skelKpis, skelRows, clearSkel } from '../state.js';
 
 let all = [];
 const mapLink = (lat, lng) => lat == null ? '' : ` · <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener">map</a>`;
 
 const html = () => `
   <div class="head"><div><h1>Bins</h1><p class="sub">The bins the mobile app's map shows. Imported from OpenStreetMap (<code>python3 app/tools/import_osm_bins.py</code>) or added here.</p></div></div>
-  <div class="kpis" id="bKpis"></div>
+  <div class="kpis" id="bKpis">${skelKpis(4)}</div>
   <div class="cards">
     <section class="card span2"><h2>All bins <span class="sub" id="bCount"></span></h2>
       <p class="sub">Bins with open problems come first. Check the types: OpenStreetMap often only says "litter bin".</p>
-      <div class="table" id="bRows"></div></section>
+      <div class="table" id="bRows"><div style="padding:0 14px">${skelRows(5, 44)}</div></div></section>
     <form class="card" id="bForm">
       <h2>Add a bin</h2>
       <label class="field">Name<input id="bName" maxlength="80" placeholder="e.g. Tha Phae Gate, north side" required></label>
@@ -46,7 +46,7 @@ function render() {
 
 async function show() {
   try { all = await api('/api/bins?all=1&limit=500'); render(); }
-  catch (e) { if (e.status !== 401) $('#bRows').innerHTML = `<p class="bad" style="padding:14px">${esc(e.message)}</p>`; }
+  catch (e) { if (e.status !== 401) { clearSkel('bins'); $('#bRows').innerHTML = `<p class="bad" style="padding:14px">${esc(e.message)}</p>`; } }
 }
 
 function init() {

@@ -5,7 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './districts.css';
 import { esc } from '../../shared/api.js';
-import { $, C, periodSeg, onData, loadData, PERIOD } from '../state.js';
+import { $, C, periodSeg, onData, loadData, PERIOD, skelRows, clearSkel } from '../state.js';
 
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
@@ -37,7 +37,7 @@ const html = () => `
     <div class="dist">
       <div class="mapwrap"><div id="dMap" role="img" aria-label="Map of Chiang Mai districts and tourist zones"></div><div class="mlegend" id="dLegend"></div></div>
       <div>
-        <div class="dtable" id="dTable"></div>
+        <div class="dtable" id="dTable">${skelRows(6, 24)}</div>
         <label class="hint showall"><input type="checkbox" id="dAll"> Show districts with no activity</label>
       </div>
     </div>
@@ -156,7 +156,7 @@ function renderTable() {
 }
 
 function render() { if (visible() && C.dash) { renderMap(); renderTable(); } }
-async function show() { try { await loadData(); } catch (e) { if (e.status !== 401) $('#dNote').textContent = 'Could not load: ' + e.message; } }
+async function show() { try { await loadData(); } catch (e) { if (e.status !== 401) { clearSkel('districts'); $('#dNote').textContent = 'Could not load: ' + e.message; } } }
 
 function init() {
   onData(render);

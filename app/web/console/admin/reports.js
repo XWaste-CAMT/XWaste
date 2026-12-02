@@ -4,7 +4,7 @@
 import './reports.css';
 import { api, esc } from '../../shared/api.js';
 import { icon } from '../../shared/icons.js';
-import { $, C, toast, kpi, periodSeg, onData, loadData, fmtTs, PROBLEMS, STATUS, PERIOD } from '../state.js';
+import { $, C, toast, kpi, periodSeg, onData, loadData, fmtTs, skelKpis, skelRows, clearSkel, PROBLEMS, STATUS, PERIOD } from '../state.js';
 
 let filter = 'open';
 
@@ -13,16 +13,16 @@ const html = () => `
     <div><h1>Reports</h1><p class="sub">Problems visitors report at bins. <span class="sample" id="rSim" hidden>Includes sample data</span></p></div>
     ${periodSeg()}
   </div>
-  <div class="kpis five" id="rKpis"></div>
+  <div class="kpis five" id="rKpis">${skelKpis(5)}</div>
   <div class="cards">
-    <section class="card"><h2>What gets reported</h2><p class="sub" id="rTypesSub"></p><div id="rTypes"></div></section>
-    <section class="card"><h2>Bins with the most problems</h2><p class="sub">Open reports first, then reports this period</p><div id="rWorst"></div></section>
+    <section class="card"><h2>What gets reported</h2><p class="sub" id="rTypesSub"></p><div id="rTypes">${skelRows(4)}</div></section>
+    <section class="card"><h2>Bins with the most problems</h2><p class="sub">Open reports first, then reports this period</p><div id="rWorst">${skelRows(4)}</div></section>
   </div>
   <section class="card">
     <div class="head"><h2>Problem reports</h2>
       <div class="chips" role="group" aria-label="Report status" id="rFilters">${[['open', 'Open'], ['in_progress', 'In progress'], ['resolved', 'Resolved'], ['', 'All']]
         .map(([k, l]) => `<button data-s="${k}" aria-pressed="${k === filter}">${l}</button>`).join('')}</div></div>
-    <div class="table" id="rRows"></div>
+    <div class="table" id="rRows"><div style="padding:0 14px">${skelRows(4, 44)}</div></div>
   </section>`;
 
 function renderSummary() {
@@ -60,7 +60,7 @@ async function loadList() {
   } catch (e) { if (e.status !== 401) $('#rRows').innerHTML = `<p class="bad" style="padding:14px">${esc(e.message)}</p>`; }
 }
 
-async function show() { loadList(); try { await loadData(); } catch { /* the KPI row keeps its last numbers */ } }
+async function show() { loadList(); try { await loadData(); } catch { clearSkel('reports'); /* the KPI row keeps its last numbers */ } }
 
 function init() {
   onData(renderSummary);

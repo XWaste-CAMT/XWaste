@@ -1,7 +1,7 @@
-# Recycle Smart v2 — CMU Zero-Waste Hackathon 2026
+# WasteGuide v2 — CMU Zero-Waste Hackathon 2026
 
 ## What this project is
-Our team's entry for the **CMU Zero-Waste Hackathon 2026**. We are building **Recycle Smart v2**: a **100% mobile application** that helps tourists sort their waste correctly. The user photographs an item, the AI says what it is and which bin it goes in, a map guides them to the nearest matching bin, and they can report a problem at that bin.
+Our team's entry for the **CMU Zero-Waste Hackathon 2026**. We are building **WasteGuide v2**: a **100% mobile application** that helps tourists sort their waste correctly. The user photographs an item, the AI says what it is and which bin it goes in, a map guides them to the nearest matching bin, and they can report a problem at that bin.
 
 **v2 replaces the v1 concept.** v1 was a camera station mounted above bins (kiosk, LEDs, Raspberry Pi). That is dropped. There is **no hardware, no auto-sorting bin, no station**. The app works with the ordinary bins that already exist. The v1 code and docs stay on the `v1` / `main` branches.
 

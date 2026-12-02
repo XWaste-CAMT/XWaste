@@ -30,7 +30,7 @@ export const REPORT = {
   s_resolved: { en: 'Fixed', th: 'แก้ไขแล้ว', zh: '已解决', ko: '해결됨' },
   need_loc: { en: 'Turn on location to report this spot.', th: 'เปิดตำแหน่งเพื่อแจ้งจุดนี้', zh: '请开启定位以报告此地点', ko: '위치를 켜야 이 장소를 신고할 수 있어요' },
   send_failed: { en: 'Could not send: {e}', th: 'ส่งไม่สำเร็จ: {e}', zh: '提交失败：{e}', ko: '보내지 못했어요: {e}' },
-  server_down: { en: 'Cannot reach the Recycle Smart server.', th: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', zh: '无法连接服务器', ko: '서버에 연결할 수 없어요' },
+  server_down: { en: 'Cannot reach the WasteGuide server.', th: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', zh: '无法连接服务器', ko: '서버에 연결할 수 없어요' },
   check_bin: { en: 'Check my bin', th: 'ตรวจถังของฉัน', zh: '检查我的垃圾桶', ko: '내 통 확인하기' },
   check_h: { en: 'Check your bin', th: 'ตรวจสอบถัง', zh: '检查垃圾桶', ko: '통 확인하기' },
   check_sub: { en: 'Hold the bin in the frame, then take the photo.', th: 'จับกล้องให้เห็นถังทั้งใบ แล้วถ่ายรูป', zh: '把垃圾桶放进取景框后拍照。', ko: '통이 화면에 다 보이게 하고 사진을 찍으세요.' },

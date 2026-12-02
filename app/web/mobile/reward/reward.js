@@ -43,7 +43,19 @@ export async function enterReward() {
 
 export function renderRewardText() { if (S.screen === 'reward') render(); }
 
+/* Placeholder with the same layout as the real screen, shown until the wallet request has answered (success or not). */
+function skeleton() {
+  const card = `<section class="group shop"><div class="skel skel-block" style="height:150px;border-radius:0"></div>
+    <div class="row"><div class="txt"><i class="skel skel-line" style="width:60%"></i><i class="skel skel-line" style="width:40%"></i></div>
+    <i class="skel skel-block" style="width:84px;height:34px;border-radius:17px"></i></div></section>`;
+  root().innerHTML = `<div class="page rw" aria-busy="true"><h1 class="large">${esc(t('tab_reward'))}</h1>
+    <p class="lead">${esc(t('rw_earn', { n: S.cfg.points_per_bin_check }))}</p>
+    <section class="group"><div class="row"><i class="skel skel-line" style="width:35%"></i><i class="skel skel-block" style="width:44px;height:20px"></i></div></section>
+    <div class="sec"><i class="skel skel-line" style="width:90px;height:12px"></i></div>${card.repeat(3)}</div>`;
+}
+
 function render() {
+  if (!loaded) return skeleton();
   const shops = S.cfg.shops || [], pts = wallet ? wallet.points : 0;
   // Proof of concept: the QR code just carries the coupon code. Nothing checks it yet.
   const code = shown && `<section class="group code-card" role="status">

@@ -1,4 +1,4 @@
-# Recycle Smart v2 (CMU Zero-Waste Hackathon 2026)
+# WasteGuide v2 (CMU Zero-Waste Hackathon 2026)
 
 A **mobile app** that helps tourists sort their waste. Take a photo of an item, the AI tells you what it is and which bin it goes in, a map guides you to the nearest matching bin, and you can report a problem (full, broken or missing bin) on the spot.
 
@@ -110,7 +110,7 @@ For development, run `python3 app/server.py` (the API; build once with `npm run 
 
 | Problem | Fix |
 |---|---|
-| "Cannot reach the Recycle Smart server" | The server isn't running. Run `npm start`. |
+| "Cannot reach the WasteGuide server" | The server isn't running. Run `npm start`. |
 | "The web pages are not built yet" | Run `npm install` once, then `npm start`. |
 | `Address already in use` | An old server is still running. Press `Ctrl+C` in its window, or use `PORT=8080 npm start`. |
 | Camera blocked | Allow the camera for the site in the browser, or use **Choose from gallery**. |

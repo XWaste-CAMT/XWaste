@@ -5,7 +5,7 @@ import { icon } from '../../shared/icons.js';
 import { $, S, t, bname, toast } from '../state.js';
 import { checkStats, getWalletId, loadWallet } from '../wallet.js';
 
-let wallet = null;
+let wallet = null, loaded = false;
 const RANGES = [{ k: '1D', days: 1 }, { k: '1W', days: 7 }, { k: '1M', days: 30 }, { k: '1Y', days: 365 }];
 let range = store.get('rs.range', '1W');
 if (!RANGES.some(r => r.k === range)) range = '1W';
@@ -25,7 +25,7 @@ export function initProfile() {
 
 export async function enterProfile() {
   render();
-  wallet = await loadWallet();
+  wallet = await loadWallet(); loaded = true;   // loadWallet never throws: null means offline, shown as '–'
   if (S.screen === 'profile') render();
 }
 export function renderProfileText() { if (S.screen === 'profile') render(); }
@@ -49,7 +49,18 @@ function trashCard() {
   </section>`;
 }
 
+/* Placeholder with the same layout as the screen, shown until the first wallet request has answered. */
+function skeleton() {
+  const row = `<div class="row"><i class="skel skel-line" style="width:45%"></i><i class="skel skel-block" style="width:44px;height:20px"></i></div>`;
+  root().innerHTML = `<div class="page pf" aria-busy="true"><h1 class="large">${esc(t('tab_profile'))}</h1>
+    <section class="group"><div class="row"><i class="skel skel-circle" style="width:40px"></i>
+      <div class="txt"><i class="skel skel-line" style="width:50%"></i><i class="skel skel-line" style="width:30%"></i></div></div></section>
+    <section class="group">${row}${row}${row}${row}</section>
+    <section class="group">${row}${row}</section></div>`;
+}
+
 function render() {
+  if (!loaded) return skeleton();
   const st = checkStats(), id = getWalletId();
   root().innerHTML = `<div class="page pf">
     <h1 class="large">${esc(t('tab_profile'))}</h1>

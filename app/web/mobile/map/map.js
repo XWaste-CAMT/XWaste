@@ -19,6 +19,7 @@ const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" ta
 const directionsUrl = b => `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}&travelmode=walking`;
 
 let map = null, userMarker = null, markers = null, line = null, tilesWarned = false;
+let binsLoading = true;   // until the first bins request has answered (success or failure): the sheet shows a skeleton
 let bins = [], selId = null, fromCenter = true, lastFetchPos = null, unwatch = null;
 /* What the sheet shows. 'bin': a bin's card (the first bin if none is picked). 'form': the report form for formBin
    (null = this spot). 'sent': the confirmation. 'mine': your reports. Unsent drafts are kept per target. */
@@ -109,9 +110,11 @@ async function refresh({ fit = true } = {}) {
   const o = origin();
   fromCenter = !S.pos;
   lastFetchPos = S.pos ? { ...S.pos } : null;
+  if (binsLoading) sheet();   // show the skeleton while the first request is out
   try {
     bins = await api(`/api/bins?lat=${o.lat}&lng=${o.lng}${S.scanType ? '&type=' + S.scanType : ''}&limit=40`);
   } catch (e) { bins = []; toast(t('server_down'), true); }
+  binsLoading = false;
   if (mode === 'bin' && !bins.find(b => b.id === selId)) selId = null;   // no card until a bin is tapped
   sheet(); drawMarkers();
   if (fit) showWay(); else drawWay();
@@ -180,6 +183,9 @@ function binView() {
     ? `<div class="note warn">${icon('locate')}<span>${esc(geoError === 'insecure' ? t('loc_off') + ' (HTTPS)' : t('loc_off'))} ${esc(t('loc_from_center'))}</span><button class="link" id="locBtn">${esc(t('loc_retry'))}</button></div>`
     : '';
   const myReports = `<button class="btn ghost" id="mineBtn">${icon('flag')}${esc(t('your_reports'))}</button>`;
+  if (binsLoading) return `${locNote}<div class="near" aria-busy="true"><i class="skel skel-line" style="width:40%;height:12px"></i>
+    <i class="skel skel-line" style="width:70%;height:20px;margin-top:10px"></i><i class="skel skel-line" style="width:50%;margin-top:10px"></i>
+    <i class="skel skel-block" style="height:44px;border-radius:12px;margin-top:14px"></i></div>${myReports}`;
   if (!bins.length) return `${locNote}<div class="near empty">${icon('pin')}<p>${esc(t('no_bins_' + (S.scanType || 'all')))}</p></div>${myReports}`;
   const b = bins.find(x => x.id === selId) || bins[0];
   const isNearest = b.id === bins[0].id;

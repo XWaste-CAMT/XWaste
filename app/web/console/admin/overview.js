@@ -3,22 +3,22 @@
    Data: C.ins (/api/insights) via loadData() in state.js. */
 import './overview.css';
 import { api, esc } from '../../shared/api.js';
-import { $, C, toast, iname, binOf, binName, kpi, stackedBars, binLegend, periodSeg, onData, loadData, PERIOD, PREV } from '../state.js';
+import { $, C, toast, iname, binOf, binName, kpi, stackedBars, binLegend, periodSeg, onData, loadData, PERIOD, PREV, skelKpis, skelRows, clearSkel } from '../state.js';
 
 const html = () => `
   <div class="head">
     <div><h1>Overview</h1><p class="sub">Chiang Mai · <span id="ovSub"></span> <span class="sample" id="ovSim" hidden>Includes sample data</span></p></div>
     ${periodSeg()}
   </div>
-  <div class="kpis five" id="ovKpis" aria-label="Key figures"></div>
-  <section class="card" aria-labelledby="attnT"><h2 id="attnT">Needs attention</h2><ul class="todo" id="ovAttn"></ul></section>
+  <div class="kpis five" id="ovKpis" aria-label="Key figures">${skelKpis(5)}</div>
+  <section class="card" aria-labelledby="attnT"><h2 id="attnT">Needs attention</h2><ul class="todo" id="ovAttn"><li data-skel>${skelRows(2, 40)}</li></ul></section>
   <div class="cards">
     <section class="card span2"><h2 id="ovTrendT">Items sorted</h2><p class="sub">Scans in the mobile app, by bin type</p>
-      <div class="bars" id="ovTrend"></div><div class="axis" id="ovAxis"></div><div class="legend" id="ovLegend"></div></section>
-    <section class="card"><h2>Tourist zones</h2><p class="sub">Items sorted, and the share put in the right bin</p><div id="ovZones"></div></section>
-    <section class="card"><h2>Most mis-sorted items</h2><p class="sub">Share of bin checks where the wrong bin was used</p><div id="ovMis"></div></section>
-    <section class="card"><h2>What people scan</h2><p class="sub">Most common items</p><div id="ovItems"></div></section>
-    <section class="card"><h2>Estimated impact</h2><p class="sub">From typical item weights, not measured. A pilot bin audit will replace these.</p><div id="ovImpact"></div></section>
+      <div class="bars" id="ovTrend">${skelRows(1, 120)}</div><div class="axis" id="ovAxis"></div><div class="legend" id="ovLegend"></div></section>
+    <section class="card"><h2>Tourist zones</h2><p class="sub">Items sorted, and the share put in the right bin</p><div id="ovZones">${skelRows(4)}</div></section>
+    <section class="card"><h2>Most mis-sorted items</h2><p class="sub">Share of bin checks where the wrong bin was used</p><div id="ovMis">${skelRows(4)}</div></section>
+    <section class="card"><h2>What people scan</h2><p class="sub">Most common items</p><div id="ovItems">${skelRows(4)}</div></section>
+    <section class="card"><h2>Estimated impact</h2><p class="sub">From typical item weights, not measured. A pilot bin audit will replace these.</p><div id="ovImpact">${skelRows(4)}</div></section>
   </div>
   <div class="demo">
     <label><input type="checkbox" id="incSim" ${C.sim ? 'checked' : ''}> Include sample data</label>
@@ -88,7 +88,7 @@ function render() {
 
 async function show() {
   try { await loadData(); }
-  catch (e) { if (e.status !== 401) $('#ovKpis').innerHTML = `<p class="bad">Could not load the overview: ${esc(e.message)}</p>`; }
+  catch (e) { if (e.status !== 401) { clearSkel('overview'); $('#ovKpis').innerHTML = `<p class="bad">Could not load the overview: ${esc(e.message)}</p>`; } }
 }
 
 function init() {
