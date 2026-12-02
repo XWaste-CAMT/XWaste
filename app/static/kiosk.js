@@ -27,6 +27,8 @@ const STR = {
 const HAND = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h6v5l3 4v15a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3V13l3-4z"/><path d="M18 19h12"/><path d="M12 30l6-2h12c2 0 3 2 2 3l-7 3"/><path d="M8 33l6 9h16l10-12c1-1.5-.5-3.5-2.5-2.5L30 32"/></svg>';
 
 let camError = '', cfg, ai = null, stream = null, camStarting = false, lang = store.get('rs.lang', 'en'), state = 'loading';
+// States in which the camera keeps classifying. 'result' is included so the next item switches straight over.
+const SCANNING = new Set(['ready', 'detecting', 'result']);
 let loopGen = 0, busy = false, streak = { item: null, n: 0 }, blockItem = null, timer = null, exVersion = '', lastBest = null;
 const t = (k, vars = {}) => Object.entries(vars).reduce((s, [a, b]) => s.replace('{' + a + '}', b), tr(STR[k], lang));
 const t2 = (k, l, vars = {}) => Object.entries(vars).reduce((s, [a, b]) => s.replace('{' + a + '}', b), tr(STR[k], l));
@@ -95,10 +97,10 @@ function kick() { loop(++loopGen); }
 async function loop(gen) {
   if (gen !== loopGen || !stream || !ai) return;
   const v = $('#video');
-  if (v.readyState >= 2 && !busy && (state === 'ready' || state === 'detecting')) {
+  if (v.readyState >= 2 && !busy && SCANNING.has(state)) {
     try { const r = await ai.classify(v, 0.8); if (gen === loopGen) onFrame(r); } catch (e) { console.error(e); }
   }
-  if (gen === loopGen) setTimeout(() => loop(gen), 250);
+  if (gen === loopGen) setTimeout(() => loop(gen), cfg.loop_ms ?? 60);
 }
 function showDebug(r) {
   const d = $('#debug'); if (d.hidden) return;
@@ -108,29 +110,29 @@ function showDebug(r) {
 }
 function onFrame(r) {
   showDebug(r);
-  if (state !== 'ready' && state !== 'detecting') return;
+  if (!SCANNING.has(state) || busy) return;
+  const inResult = state === 'result';                                           // result stays up; only a new item replaces it
   const best = r.best, strong = best && best.p >= cfg.auto_scan_threshold;
   if (!best || best.p < cfg.auto_scan_threshold / 2) blockItem = null;           // item left the frame
   if (!strong || best.item === blockItem) {
-    streak = { item: null, n: 0 }; lastBest = null;
-    if (state === 'detecting') setState('ready');
+    streak = { item: null, n: 0 };
+    if (!inResult) { lastBest = null; if (state === 'detecting') setState('ready'); }
     return;
   }
   streak = streak.item === best.item ? { item: best.item, n: streak.n + 1 } : { item: best.item, n: 1 };
-  lastBest = best;
-  if (streak.n >= cfg.auto_scan_frames) { blockItem = best.item; streak = { item: null, n: 0 }; save(best, r, 'camera'); }
-  else setState('detecting');
+  if (streak.n >= cfg.auto_scan_frames) { blockItem = best.item; streak = { item: null, n: 0 }; lastBest = null; save(best, r, 'camera'); }
+  else if (!inResult) { lastBest = best; setState('detecting'); }
 }
 
 /* ---------- saving + result ---------- */
 async function save(best, r, source, chosenBin) {
-  busy = true; setState('saving');
+  busy = true; clearTimeout(timer); setState('saving');   // stop the old result's timer from closing the new one
   const item = best ? best.item : 'unknown';
   try {
     const res = await api('/api/scans', { method: 'POST', body: {
       item, label: best?.label, confidence: best ? best.p : null, source, bin: chosenBin,
       thumb: r ? ai.thumb(r.canvas) : undefined, embedding: r ? r.embedding : undefined } });
-    showResult(item, best, res);
+    busy = false; showResult(item, best, res);
   } catch (e) { toast('Could not save the scan: ' + e.message, true); busy = false; setState('ready'); }
 }
 function showResult(item, best, res) {
@@ -158,7 +160,7 @@ function showResult(item, best, res) {
       : `<div class="r-slot">${esc(tr(cfg.bins[k].name, lang))}</div>`).join('')}</div>
     <div class="r-bar"><i style="animation-duration:${cfg.result_seconds}s"></i></div>`;
   el.querySelector('.r-qr').title = url;
-  el.hidden = false; $('#unsure').hidden = true; setState('result');
+  el.hidden = true; void el.offsetWidth; el.hidden = false; $('#unsure').hidden = true; setState('result');
   clearTimeout(timer); timer = setTimeout(backToReady, cfg.result_seconds * 1000);
 }
 function showUnsure(r, source) {
