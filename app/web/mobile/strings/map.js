@@ -1,0 +1,22 @@
+/* Map screen text (nearest bin, filters, location prompts). Each key: { en, th, zh, ko }; {x} is filled in by t(). */
+export const MAP = {
+  all: { en: 'All', th: 'ทั้งหมด', zh: '全部', ko: '전체' },
+  nearest: { en: 'Nearest bin', th: 'ถังที่ใกล้ที่สุด', zh: '最近的垃圾桶', ko: '가장 가까운 통' },
+  nearest_type: { en: 'Nearest {c} bin', th: 'ถัง{c}ที่ใกล้ที่สุด', zh: '最近的{c}垃圾桶', ko: '가장 가까운 {c} 통' },
+  walk: { en: '{m} min walk', th: 'เดิน {m} นาที', zh: '步行 {m} 分钟', ko: '도보 {m}분' },
+  approx: { en: 'straight-line estimate', th: 'ประมาณเป็นเส้นตรง', zh: '直线估算', ko: '직선 거리 추정' },
+  directions: { en: 'Directions', th: 'นำทาง', zh: '导航', ko: '길찾기' },
+  report_bin: { en: 'Report a problem', th: 'แจ้งปัญหา', zh: '报告问题', ko: '문제 신고' },
+  report_here: { en: 'Report a problem here', th: 'แจ้งปัญหาที่นี่', zh: '在此报告问题', ko: '여기서 문제 신고' },
+  others: { en: 'Other bins nearby', th: 'ถังอื่นใกล้ ๆ', zh: '附近其他垃圾桶', ko: '근처의 다른 통' },
+  loc_off: { en: 'Turn on location to find the bin nearest to you.', th: 'เปิดตำแหน่งเพื่อหาถังที่ใกล้คุณที่สุด', zh: '开启定位以查找离你最近的垃圾桶', ko: '위치를 켜면 가장 가까운 통을 찾아요' },
+  loc_retry: { en: 'Use my location', th: 'ใช้ตำแหน่งของฉัน', zh: '使用我的位置', ko: '내 위치 사용' },
+  loc_from_center: { en: 'Distances are from the city centre until your location is on.', th: 'ระยะทางนับจากใจกลางเมือง จนกว่าจะเปิดตำแหน่ง', zh: '开启定位前，距离按市中心计算', ko: '위치를 켜기 전에는 시내 중심 기준 거리예요' },
+  no_bins_all: { en: 'No bins have been registered nearby yet.', th: 'ยังไม่มีถังขยะที่ลงทะเบียนไว้แถวนี้', zh: '附近还没有登记任何垃圾桶', ko: '근처에 등록된 쓰레기통이 아직 없어요' },
+  no_bins_recycle: { en: 'No recycling bins have been registered nearby yet.', th: 'ยังไม่มีถังรีไซเคิลที่ลงทะเบียนไว้แถวนี้', zh: '附近还没有登记可回收垃圾桶', ko: '근처에 등록된 재활용 통이 아직 없어요' },
+  no_bins_organic: { en: 'No organic bins have been registered nearby yet.', th: 'ยังไม่มีถังเศษอาหารที่ลงทะเบียนไว้แถวนี้', zh: '附近还没有登记厨余垃圾桶', ko: '근처에 등록된 음식물 통이 아직 없어요' },
+  no_bins_general: { en: 'No general waste bins have been registered nearby yet.', th: 'ยังไม่มีถังขยะทั่วไปที่ลงทะเบียนไว้แถวนี้', zh: '附近还没有登记其他垃圾桶', ko: '근처에 등록된 일반 쓰레기 통이 아직 없어요' },
+  has_issue: { en: 'Reported: {p}', th: 'มีคนแจ้ง: {p}', zh: '已有报告：{p}', ko: '신고됨: {p}' },
+  tiles_offline: { en: 'Map pictures need internet. Bins are still listed below.', th: 'ภาพแผนที่ต้องใช้อินเทอร์เน็ต ดูรายการถังด้านล่างได้', zh: '地图图片需要联网，下方仍列出垃圾桶', ko: '지도 이미지는 인터넷이 필요해요. 아래 목록은 계속 볼 수 있어요' },
+  osm_credit: { en: 'Bin data © OpenStreetMap contributors', th: 'ข้อมูลถัง © OpenStreetMap', zh: '垃圾桶数据 © OpenStreetMap 贡献者', ko: '쓰레기통 데이터 © OpenStreetMap 기여자' },
+};

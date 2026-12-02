@@ -1,0 +1,22 @@
+/* Overview: KPI tiles (admin row), scan charts, insights, by-location and top-item lists, the sample-data bar. */
+.ins{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ins li{display:flex;gap:10px;align-items:baseline;font-size:15px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.ins li>i{flex:none;width:10px;height:10px;border-radius:5px;background:var(--mute);transform:translateY(1px)}
+.bars{height:200px;display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid var(--line);margin-top:12px}
+.bars.short{height:140px}
+.bars .col{flex:1;display:flex;flex-direction:column-reverse;min-width:0;height:100%}
+.bars .col i{display:block}
+.bars .col i:last-child{border-radius:3px 3px 0 0}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.row3{display:grid;grid-template-columns:minmax(80px,130px) minmax(0,1fr) 44px;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.row3 b{text-align:right}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line2)}
+.dotrow{display:grid;grid-template-columns:12px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.dotrow i{width:12px;height:12px;border-radius:6px}.dotrow b{text-align:right}
+.demo{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+.demo label{display:flex;gap:8px;align-items:center}.demo input{width:18px;height:18px}
+.sect{margin:6px 0 -6px;font-size:17px;color:var(--soft)}
+.kpi.warn b{color:#B3571B}
+@media(min-width:1000px){.kpis.admin{grid-template-columns:repeat(6,minmax(0,1fr))}.kpis.admin .kpi b{font-size:clamp(26px,2.4vw,34px)}}

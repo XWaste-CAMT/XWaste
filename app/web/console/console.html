@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recycle Smart · Staff console</title>
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/console/console.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Console">
+    <div class="brand"><span id="logo"></span>Recycle Smart</div>
+    <a href="#overview" data-v="overview">Overview</a>
+    <a href="#review" data-v="review">Review &amp; teach <span class="badge" id="navBadge" hidden></span></a>
+    <a href="#alerts" data-v="alerts">Alerts <span class="badge" id="alertBadge" hidden></span></a>
+    <a href="#field" data-v="field">Bins &amp; reports <span class="badge" id="repBadge" hidden></span></a>
+    <a href="#station" data-v="station">AI</a>
+    <a href="#rewards" data-v="rewards">Rewards</a>
+    <a class="out" href="/app" target="_blank">Open mobile app <span id="extIcon2"></span></a>
+    <div class="who"><span id="who"></span><button type="button" id="signOut" class="link-btn" hidden>Sign out</button></div>
+  </nav>
+
+  <main class="main">
+    <!-- OVERVIEW -->
+    <section id="v-overview" class="view">
+      <div class="head">
+        <div><h1>Overview</h1><p class="sub"><span id="ovSub">All stations</span> <span class="sample" id="simTag" hidden>Includes sample data</span></p></div>
+        <div class="seg" role="group" aria-label="Period" id="period">
+          <button data-d="1" aria-pressed="true">Today</button><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="false">30 days</button>
+        </div>
+      </div>
+      <div class="kpis admin" id="adminKpis" aria-label="Key figures"></div>
+      <section class="card" id="districtCard">
+        <div class="head"><div><h2>Districts of Chiang Mai</h2><p class="sub" id="distSub">Waste sorted and problems, by district</p></div>
+          <div class="seg" role="group" aria-label="Map metric" id="metric">
+            <button data-m="items" aria-pressed="true">Items sorted</button><button data-m="reports" aria-pressed="false">Open reports</button><button data-m="wrong" aria-pressed="false">Wrong-bin %</button>
+          </div></div>
+        <div class="dist">
+          <div class="mapwrap"><div id="distMap" role="img" aria-label="Map of Chiang Mai districts"></div><div class="mlegend" id="distLegend"></div></div>
+          <div class="dtable" id="distTable"></div>
+        </div>
+        <p class="hint" id="distNote"></p>
+      </section>
+      <h2 class="sect">Scan activity</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="cards">
+        <section class="card span2"><h2 id="hourTitle">Scans per hour</h2><p class="sub">Scans per hour, by bin</p><div class="bars" id="hourBars"></div><div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div><div class="legend" id="legend"></div></section>
+        <section class="card span2"><h2>Insights</h2><p class="sub">What tourists throw away, and how well the AI copes</p><ul class="ins" id="insights"></ul></section>
+        <section class="card"><h2>By location</h2><div id="byLoc"></div></section>
+        <section class="card"><h2>Top items</h2><div id="byItem"></div></section>
+        <section class="card" id="dayCard"><h2>By day</h2><p class="sub" id="dayNote"></p><div class="bars short" id="dayBars"></div><div class="axis" id="dayAxis"></div></section>
+      </div>
+      <div class="demo">
+        <label><input type="checkbox" id="incSim" checked> Include sample data</label>
+        <button class="btn ghost" id="addDemo">Add sample data</button>
+        <button class="btn ghost" id="rmDemo">Remove sample data</button>
+        <span class="hint">Sample data is for pitching before real scans exist. It is always labelled.</span>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section id="v-alerts" class="view" hidden>
+      <div class="head">
+        <div><h1>Alerts</h1><p class="sub">Problems reported by visitors, and districts that need attention. <span class="sample" id="simTag2" hidden>Includes sample data</span></p></div>
+      </div>
+      <div class="acards" id="alertCards"></div>
+      <section class="card"><h2>Problem reports</h2><p class="sub" id="alertSub">Open first, then newest</p><div id="alertRows"></div></section>
+    </section>
+
+    <!-- REVIEW -->
+    <section id="v-review" class="view" hidden>
+      <div class="head"><div><h1>Review &amp; teach</h1><p class="sub">Check unsure scans. Correct one and the AI learns that object.</p></div></div>
+      <div class="split">
+        <div class="list-col">
+          <div class="chips" role="group" aria-label="Filter" id="filters">
+            <button data-f="review" aria-pressed="true">Needs review <span id="fCount"></span></button>
+            <button data-f="all" aria-pressed="false">All scans</button>
+            <button data-f="corrected" aria-pressed="false">Corrected</button>
+          </div>
+          <div class="table" id="rows"></div>
+        </div>
+        <aside class="card teach" id="teach" aria-label="Teach the model"></aside>
+      </div>
+    </section>
+
+    <!-- BINS & REPORTS (mobile app) -->
+    <section id="v-field" class="view" hidden>
+      <div class="head"><div><h1>Bins &amp; reports</h1><p class="sub">Problems people report in the mobile app, and the bins the app's map shows.</p></div></div>
+      <section class="card">
+        <div class="head"><h2>Problem reports</h2>
+          <div class="chips" role="group" aria-label="Report status" id="repFilters">
+            <button data-s="open" aria-pressed="true">Open</button><button data-s="in_progress" aria-pressed="false">In progress</button>
+            <button data-s="resolved" aria-pressed="false">Resolved</button><button data-s="" aria-pressed="false">All</button>
+          </div></div>
+        <div class="table" id="repRows"></div>
+      </section>
+      <div class="cards">
+        <section class="card span2"><h2>Bins <span class="sub" id="binCount"></span></h2>
+          <p class="sub">Imported from OpenStreetMap (<code>python3 app/tools/import_osm_bins.py</code>) or added here. Check the types: OpenStreetMap often only says "litter bin".</p>
+          <div class="table" id="binRows"></div></section>
+        <form class="card" id="binForm">
+          <h2>Add a bin</h2>
+          <label class="field">Name<input id="bName" maxlength="80" placeholder="e.g. Tha Phae Gate, north side" required></label>
+          <div class="field">Takes<div class="checks" id="bTypes"></div></div>
+          <div class="ll"><label class="field">Latitude<input id="bLat" inputmode="decimal" required></label><label class="field">Longitude<input id="bLng" inputmode="decimal" required></label></div>
+          <button class="btn ghost" type="button" id="bHere">Use this device's location</button>
+          <p class="sub">Tip: in Google Maps, long-press the spot and copy the numbers.</p>
+          <button class="btn" type="submit">Add bin</button>
+          <p class="sub" id="binMsg"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- AI -->
+    <section id="v-station" class="view" hidden>
+      <div class="head"><div><h1>AI</h1><p class="sub">What the AI has learned from staff corrections.</p></div></div>
+      <div class="cards">
+        <section class="card span2"><h2>Taught examples</h2><p class="sub">Objects staff confirmed. The mobile app matches new photos against these first.</p><div class="gallery" id="examples"></div></section>
+      </div>
+    </section>
+
+    <!-- REWARDS -->
+    <section id="v-rewards" class="view" hidden>
+      <div class="head"><div><h1>Rewards</h1><p class="sub">Visitors collect points and spend them at partner shops.</p></div></div>
+      <div class="cards">
+        <section class="card"><h2>Visitor wallet</h2><div class="walletqr"><div id="walletQr"></div><div><p class="sub">Phones on the same Wi-Fi:</p><b id="walletUrl"></b><p><a href="/wallet" target="_blank">Open the wallet here</a></p></div></div></section>
+        <section class="card"><h2>Points</h2><div id="pointStats"></div></section>
+        <section class="card span2"><h2>Partner shops <span class="sample" id="shopSample" hidden>Sample partners</span></h2><div id="shops"></div><p class="sub">Edit shops in app/config/wallet.json.</p></section>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="signin" id="signin" hidden>
+  <form class="signin-card" id="signinForm">
+    <h1>Staff sign in</h1>
+    <p class="sub">Use the account your team lead created for you.</p>
+    <label class="field">Username<input id="sUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="field">Password<input id="sPass" name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="sErr" role="alert" hidden></p>
+    <button class="btn-primary" type="submit">Sign in</button>
+  </form>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/console/console.js"></script>
+</body>
+</html>

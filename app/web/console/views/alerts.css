@@ -1,0 +1,8 @@
+/* Alerts: district alert cards and the problem-report rows. */
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.acard{background:#fff;border-radius:16px;padding:14px 16px;border-left:6px solid #B3261E}
+.acard.prob{border-color:var(--warn)}
+.acard .ak{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;display:block}
+.acard b{font-size:19px}.acard p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.rrow.done{opacity:.6}
+#alertRows .empty{padding:12px}
