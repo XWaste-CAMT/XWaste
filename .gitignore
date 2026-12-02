@@ -1,0 +1,21 @@
+# macOS / iCloud
+.DS_Store
+.AppleDouble
+.LSOverride
+*.icloud
+.Trash-*
+
+# Python
+__pycache__/
+*.pyc
+
+# Local database (created on first run; holds real scans and wallets)
+app/data/*.db
+app/data/*.db-journal
+app/data/*.db-wal
+app/data/*.db-shm
+
+# Editors / env
+.vscode/
+.idea/
+.env

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Recycle Smart · Kiosk</title>
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/kiosk.css">
+</head>
+<body>
+<div class="kiosk" id="app" data-state="loading">
+  <header class="k-top">
+    <div class="k-brand">
+      <span class="k-logo" id="logo"></span>
+      <div><b>Recycle Smart</b><span id="where">…</span></div>
+    </div>
+    <nav class="k-langs" id="langs" aria-label="Language"></nav>
+  </header>
+
+  <section class="k-cam" aria-label="Camera">
+    <video id="video" playsinline muted></video>
+    <div class="k-shade"></div>
+    <div class="k-pill" id="camPill"><i></i><span>Camera on</span></div>
+    <div class="k-stage">
+      <div class="k-frame" id="frame">
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <div class="k-hand" id="hand"></div>
+      </div>
+      <div class="k-copy">
+        <div class="k-headrow">
+          <svg class="k-ring" id="ring" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="38"/><circle class="fill" cx="44" cy="44" r="38"/></svg>
+          <h1 id="headline">Starting…</h1>
+        </div>
+        <p class="k-second" id="second"></p>
+        <p class="k-sub" id="sub"></p>
+        <div class="k-guess" id="guess" hidden></div>
+      </div>
+    </div>
+    <ol class="k-debug" id="debug" hidden></ol>
+    <button class="k-gear" id="gear" aria-label="Staff menu"></button>
+  </section>
+
+  <section class="k-bins" id="bins" aria-label="Bins"></section>
+
+  <div class="k-overlay k-result" id="result" hidden></div>
+  <div class="k-overlay k-unsure" id="unsure" hidden></div>
+
+  <aside class="k-staff" id="staff" hidden aria-label="Staff menu">
+    <div class="k-staff-head"><b>Staff menu</b><button id="staffClose" aria-label="Close staff menu"></button></div>
+    <p id="modelLine">AI model loading…</p>
+    <button class="k-sbtn" id="photoBtn">Classify a photo</button>
+    <button class="k-sbtn" id="camBtn">Turn camera off</button>
+    <label class="k-check"><input type="checkbox" id="dbgBox"> Show what the AI sees</label>
+    <a class="k-sbtn" href="/console" target="_blank">Open staff console</a>
+    <p class="k-small">Station and location are set in the staff console.</p>
+  </aside>
+  <input type="file" id="photoIn" accept="image/*" hidden>
+  <div class="k-toast" id="toast" role="status" hidden></div>
+</div>
+<script src="/vendor/qrcode.js"></script>
+<script src="/common.js"></script>
+<script type="module" src="/kiosk.js"></script>
+</body>
+</html>

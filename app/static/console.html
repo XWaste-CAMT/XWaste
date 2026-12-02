@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recycle Smart · Staff console</title>
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/console.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Console">
+    <div class="brand"><span id="logo"></span>Recycle Smart</div>
+    <a href="#overview" data-v="overview">Overview</a>
+    <a href="#review" data-v="review">Review &amp; teach <span class="badge" id="navBadge" hidden></span></a>
+    <a href="#station" data-v="station">Station &amp; AI</a>
+    <a href="#rewards" data-v="rewards">Rewards</a>
+    <a class="out" href="/" target="_blank">Open kiosk screen <span id="extIcon"></span></a>
+  </nav>
+
+  <main class="main">
+    <!-- OVERVIEW -->
+    <section id="v-overview" class="view">
+      <div class="head">
+        <div><h1>Overview</h1><p class="sub"><span id="ovSub">All stations</span> <span class="sample" id="simTag" hidden>Includes sample data</span></p></div>
+        <div class="seg" role="group" aria-label="Period" id="period">
+          <button data-d="1" aria-pressed="true">Today</button><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="false">30 days</button>
+        </div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="cards">
+        <section class="card span2"><h2 id="hourTitle">Scans per hour</h2><p class="sub">Scans per hour, by bin</p><div class="bars" id="hourBars"></div><div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div><div class="legend" id="legend"></div></section>
+        <section class="card"><h2>By location</h2><div id="byLoc"></div></section>
+        <section class="card"><h2>Top items</h2><div id="byItem"></div></section>
+        <section class="card" id="dayCard"><h2>By day</h2><p class="sub" id="dayNote"></p><div class="bars short" id="dayBars"></div><div class="axis" id="dayAxis"></div></section>
+        <section class="card" id="stationCard"></section>
+      </div>
+      <div class="demo">
+        <label><input type="checkbox" id="incSim" checked> Include sample data</label>
+        <button class="btn ghost" id="addDemo">Add sample data</button>
+        <button class="btn ghost" id="rmDemo">Remove sample data</button>
+        <span class="hint">Sample data is for pitching before real scans exist. It is always labelled.</span>
+      </div>
+    </section>
+
+    <!-- REVIEW -->
+    <section id="v-review" class="view" hidden>
+      <div class="head"><div><h1>Review &amp; teach</h1><p class="sub">Check unsure scans. Correct one and the station learns that object.</p></div></div>
+      <div class="split">
+        <div class="list-col">
+          <div class="chips" role="group" aria-label="Filter" id="filters">
+            <button data-f="review" aria-pressed="true">Needs review <span id="fCount"></span></button>
+            <button data-f="all" aria-pressed="false">All scans</button>
+            <button data-f="corrected" aria-pressed="false">Corrected</button>
+          </div>
+          <div class="table" id="rows"></div>
+        </div>
+        <aside class="card teach" id="teach" aria-label="Teach the model"></aside>
+      </div>
+    </section>
+
+    <!-- STATION -->
+    <section id="v-station" class="view" hidden>
+      <div class="head"><div><h1>Station &amp; AI</h1><p class="sub">Settings for this station and what the AI has learned.</p></div></div>
+      <div class="cards">
+        <form class="card" id="settingsForm">
+          <h2>Station</h2>
+          <label class="field">Station name<input id="stName" maxlength="40" required></label>
+          <label class="field">Location<select id="stLoc"></select></label>
+          <button class="btn" type="submit">Save</button>
+          <p class="sub" id="settingsMsg"></p>
+        </form>
+        <section class="card" id="stationCard2"></section>
+        <section class="card span2"><h2>Taught examples</h2><p class="sub">Objects staff confirmed. The kiosk matches new scans against these first.</p><div class="gallery" id="examples"></div></section>
+      </div>
+    </section>
+
+    <!-- REWARDS -->
+    <section id="v-rewards" class="view" hidden>
+      <div class="head"><div><h1>Rewards</h1><p class="sub">Visitors collect points with the QR code on the kiosk and spend them at partner shops.</p></div></div>
+      <div class="cards">
+        <section class="card"><h2>Visitor wallet</h2><div class="walletqr"><div id="walletQr"></div><div><p class="sub">Phones on the same Wi-Fi:</p><b id="walletUrl"></b><p><a href="/wallet" target="_blank">Open the wallet here</a></p></div></div></section>
+        <section class="card"><h2>Points</h2><div id="pointStats"></div></section>
+        <section class="card span2"><h2>Partner shops <span class="sample" id="shopSample" hidden>Sample partners</span></h2><div id="shops"></div><p class="sub">Edit shops in app/config.json.</p></section>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/vendor/qrcode.js"></script>
+<script src="/common.js"></script>
+<script src="/console.js"></script>
+</body>
+</html>
