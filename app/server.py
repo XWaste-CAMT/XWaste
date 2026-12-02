@@ -13,6 +13,7 @@ import sqlite3
 import string
 import sys
 import time
+import traceback
 from datetime import datetime, timedelta
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -486,7 +487,9 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*a, directory=STATIC, **kw)
 
     def log_message(self, fmt, *args):
-        line = args[0] if args else ""
+        # args[0] is the request line for normal logs, but an HTTPStatus for error logs (e.g. a 404 for /favicon.ico).
+        # Treating it as a string crashed the handler and the browser got an empty reply.
+        line = str(args[0]) if args else ""
         if "/api/" in line and "heartbeat" not in line:
             sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
 
@@ -516,9 +519,12 @@ class Handler(SimpleHTTPRequestHandler):
         if n > 400_000:
             raise ApiError(413, "too large")
         try:
-            return json.loads(self.rfile.read(n) or b"{}")
+            body = json.loads(self.rfile.read(n) or b"{}")
         except json.JSONDecodeError:
             raise ApiError(400, "bad json")
+        if not isinstance(body, dict):
+            raise ApiError(400, "body must be a JSON object")
+        return body
 
     def route(self, method):
         u = urlparse(self.path)
@@ -574,6 +580,9 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json({"error": e.msg}, e.status)
         except (ValueError, TypeError) as e:
             self.send_json({"error": f"bad request: {e}"}, 400)
+        except Exception:  # anything unexpected: answer 500 instead of dropping the connection, and log it
+            traceback.print_exc()
+            self.send_json({"error": "server error"}, 500)
 
     def do_GET(self):
         p = urlparse(self.path).path
