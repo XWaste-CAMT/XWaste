@@ -1,6 +1,6 @@
 /* Mobile app state and small helpers shared by the screens. */
-import { store, tr } from '../common.js';
-import { STR } from './strings.js';
+import { store, tr } from '../shared/api.js';
+import { STR } from './strings/index.js';
 
 export const $ = (s, root = document) => root.querySelector(s);
 
@@ -10,7 +10,6 @@ export const S = {
   ai: null, aiReady: null,   // classifier, and a promise that resolves when it is loaded (null result = failed)
   screen: 'scan',
   scanType: '',              // bin type the last scan pointed to; the map filters on it
-  reportBin: null,           // bin chosen on the map for the report screen
   pos: null                  // last known position {lat, lng, acc, ts}
 };
 

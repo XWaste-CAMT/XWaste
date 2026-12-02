@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Import real bin locations from OpenStreetMap (Overpass API, free, no key) into the app database.
 
-Run from the project folder:   python3 app/tools/import_osm_bins.py            (area: config.json osm_import_bbox)
+Run from the project folder:   python3 app/tools/import_osm_bins.py            (area: config/places.json osm_import_bbox)
                                python3 app/tools/import_osm_bins.py --dry-run  (show what would be imported)
                                python3 app/tools/import_osm_bins.py --update   (also refresh bins imported before)
 
@@ -17,8 +17,8 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from backend.config import load_config, now  # noqa: E402
-from backend.db import db, init_db  # noqa: E402
+from backend.core.config import load_config, now  # noqa: E402
+from backend.core.db import db, init_db  # noqa: E402
 
 # Public Overpass servers, tried in order (they are sometimes busy). OVERPASS_URL puts your own first.
 SERVERS = [u for u in (os.environ.get("OVERPASS_URL"), "https://overpass-api.de/api/interpreter",

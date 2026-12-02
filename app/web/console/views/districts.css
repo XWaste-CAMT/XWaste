@@ -1,0 +1,21 @@
+/* Districts of Chiang Mai: the map, its legend and the sortable table. */
+.dist{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:1500px){.dist{grid-template-columns:minmax(0,1fr)}}
+.mapwrap{display:flex;flex-direction:column;gap:8px}
+#distMap{height:440px;border-radius:14px;background:#DDE2DC;overflow:hidden;z-index:0}
+#distMap.nomap{display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
+.mlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--soft);align-items:center}
+.mlegend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.mlegend .lt{font-weight:700;color:var(--ink)}
+.dtip{font:14px/1.4 inherit}.dtip .th{color:#5A6560}
+.dtable{overflow:auto;max-height:480px;border:1px solid var(--line2);border-radius:14px}
+.dtable table{width:100%;border-collapse:collapse;font-size:14px}
+.dtable th,.dtable td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dtable thead th{position:sticky;top:0;background:#F6F7F4;padding:0;z-index:1}
+.dtable thead button{width:100%;min-height:40px;border:0;background:none;font-weight:700;padding:0 10px;text-align:right;color:var(--soft)}
+.dtable thead th:first-child button{text-align:left}
+.dtable tbody th{text-align:left;font-weight:700;white-space:normal}
+.dtable tbody th small{display:block;font-weight:400;color:var(--mute)}
+.dtable tbody tr{cursor:pointer}
+.dtable tbody tr:hover{background:#F6F7F4}
+.dtable tbody tr.hl{background:#E3F1E8;box-shadow:inset 4px 0 0 var(--brand)}

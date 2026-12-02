@@ -8,7 +8,8 @@ A **mobile app** that helps tourists sort their waste. Take a photo of an item, 
 
 1. **Scan.** The user takes a photo of the item (one still capture, not a live video feed, so the AI gets a sharp frame and is more accurate). The result shows the item, the confidence and the bin colour: yellow RECYCLE, green ORGANIC, blue GENERAL. If the AI is unsure, the user picks the bin or retakes the photo.
 2. **Find the bin.** A map (OpenStreetMap) shows the user's position and the nearest bin that takes this type of waste, with the distance, a line to the bin and a **Directions** button that opens Google Maps for turn-by-turn walking directions.
-3. **Report a problem.** At a bin, the user can report an issue: full, broken, missing, dirty or wrong bin type, with an optional photo and note. The location is filled in automatically and the report appears on the staff dashboard.
+3. **Check the bin.** After the AI names the item, the user photographs the bin they are about to use. The AI reads the bin's colour. A green screen with a ding means the bin matches (it shows the CO₂ saved and the share of today's items sorted correctly). A red screen with a buzz means the wrong bin, and the screen says which bin the item goes in.
+4. **Report a problem.** At a bin, the user can report an issue: full, broken, missing, dirty or wrong bin type, with an optional photo and note. The location is filled in automatically and the report appears on the staff dashboard.
 
 Icons and colours first, text second. Languages: TH / EN / 中文 / 한국어. Every scan and report is logged (material, confidence, location, time) for the dashboard.
 
@@ -26,10 +27,22 @@ No API keys, accounts or billing are needed anywhere.
 
 The map needs internet for its tiles; without it the bins are still listed with distances and the app says the map pictures need internet. OpenStreetMap's tile server is free under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) (light use, attribution shown on the map). That's fine for the prototype and demo; a real launch with many users needs a tile provider or our own tile server.
 
+### Staff accounts
+
+The staff console and its data need a sign-in. There is no default password: create an account on the machine that runs the server, and type the password at the prompt:
+
+```bash
+python3 app/tools/staff.py add <username>      # create an account, or reset its password
+python3 app/tools/staff.py list                # show the accounts
+python3 app/tools/staff.py remove <username>   # delete an account and sign it out everywhere
+```
+
+Sessions last 12 hours. After 8 failed sign-ins from one address, sign-in pauses for 15 minutes. The public app (the scan, the map, the report form and the visitor wallet) needs no sign-in. Staff-only: the review and dashboard data, bin editing, report status and report photos. Each route says `staff=True` or not in its domain's `routes.py` (`app/backend/<domain>/routes.py`).
+
 ### Load real bins (once, needs internet)
 
 ```bash
-python3 app/tools/import_osm_bins.py            # litter bins + recycling points from OpenStreetMap, area set in app/config.json
+python3 app/tools/import_osm_bins.py            # litter bins + recycling points from OpenStreetMap, area set in app/config/places.json
 ```
 
 OpenStreetMap has few bins in Chiang Mai (19 in the test area, 5 recycling, 0 organic) and usually doesn't say which waste a litter bin takes (they come in as GENERAL). For the demo spot, add the real bins and their types in the console under **Bins & reports**. Run with `--dry-run` to preview, `--update` to refresh. If it says the servers are busy, try again in a few minutes.
@@ -41,7 +54,7 @@ npm install     # once
 npm start       # builds the pages and starts the server
 ```
 
-Open **http://localhost:8000/app** in Chrome or Safari on the laptop. It shows inside a phone frame (on a phone it fills the screen). Allow **location** when the browser asks. Staff console: **http://localhost:8000/console**.
+Open **http://localhost:8000/app** in Chrome or Safari on the laptop. It shows inside a phone frame (on a phone it fills the screen). Allow **location** when the browser asks. Staff console: **http://localhost:8000/console** (sign in with a staff account, see [Staff accounts](#staff-accounts)).
 
 **1 · Scan**
 1. Tap **Take photo**. On a laptop a viewfinder opens: hold up an item and press the round shutter. On a phone the camera app opens. Or use **Choose from gallery**.
@@ -76,12 +89,12 @@ Then open the `https://<laptop-ip>:8000/app` address the server prints. The phon
 
 | Part | Where |
 |---|---|
-| Page, styles, wiring | `app/web/app.html`, `app.css`, `app.js` |
-| Screens | `app/web/mobile/scan.js`, `map.js` (Leaflet map), `report.js` |
-| Location, text, shared state | `app/web/mobile/geo.js`, `strings.js`, `state.js` |
-| Backend | `app/backend/bins.py`, `reports.py`, `geo.py` (+ app scans in `scans.py`) |
+| Page, styles, wiring | `app/web/mobile/app.html`, `app.css`, `ui.css`, `app.js` (shared: `app/web/shared/`) |
+| Screens | `app/web/mobile/scan/`, `map/` (Leaflet map), `report/` (each with its own `.css`) |
+| Location, text, shared state | `app/web/mobile/geo.js`, `strings/` (one file per area), `state.js` |
+| Backend | `app/backend/bins/`, `reports/`, `core/geo.py` (+ app scans in `scans/`) |
 | OSM import | `app/tools/import_osm_bins.py` |
-| Areas, map centre, import box | `app/config.json` (`location_areas`, `map_default_center`, `osm_import_bbox`) |
+| Areas, map centre, import box | `app/config/places.json` (`location_areas`, `map_default_center`, `osm_import_bbox`) |
 
 New API: `GET /api/bins?lat=&lng=&type=&limit=`, `POST /api/bins`, `POST /api/bins/{id}`, `GET|POST /api/reports`, `GET /api/reports/{id}`, `POST /api/reports/{id}/status`, `GET /api/reports/{id}/photo`. `POST /api/scans` takes `source: "app"` with `lat`/`lng`.
 
@@ -113,16 +126,18 @@ For development, run `python3 app/server.py` (the API; build once with `npm run 
 ## The AI
 
 - **Model:** MobileCLIP-S0, run inside the browser (works offline; files are in `app/web/public/vendor/`, about 108 MB).
-- **How it decides:** it compares the photo with short descriptions of each item in `app/config.json` (`"prompts"`), e.g. `"a towel with a printed picture"`. To handle a new item, add an item or a prompt there and reload the app. No training needed.
+- **How it decides:** it compares the photo with short descriptions of each item in `app/config/items.json` (`"prompts"`), e.g. `"a towel with a printed picture"`. To handle a new item, add an item or a prompt there and reload the app. No training needed.
 - **Teach it:** corrections in **Review & teach** are stored as examples; the app uses them on the next load. Remove examples under **AI** in the console.
-- **Thresholds** in `config.json`: `manual_scan_min` (below this the app asks the user to pick a bin), `review_below` (below this a scan goes to Review & teach), `teach_similarity`.
+- **Thresholds** in `app/config/ai.json`: `manual_scan_min` (below this the app asks the user to pick a bin), `review_below` (below this a scan goes to Review & teach), `teach_similarity`.
 
 Test on 24 photos: old MobileNet ~5 right, **MobileCLIP-S0 22 right (24 of 24 bins)**, including towels with printed pictures.
 
 ## Known limits
 
 - Dirty, crushed or half-hidden items get lower confidence; those go to the user's bin picker and the review list.
-- The console has no login; fine for a local demo, not for deployment.
+- Staff accounts are local to the database. Sign-in is only as safe as the HTTPS in front of the server: set `SSL_CERT` and `SSL_KEY` (or `COOKIE_SECURE=1`) so the session cookie is sent only over HTTPS.
+- The visitor wallet and its points are v1 leftovers and are not protected. The app's own-report list (`/api/reports?ids=`) is public, so anyone who knows a report number can read that report. Accounts for visitors would fix that.
+- The bin check reads the bin's colour through the same in-browser model as the item scan. It has not been tested on real bins; the CO₂ figures in `app/config/items.json` are placeholders until they are sourced.
 - Partner shops and the wallet (`app/web/wallet.html`) are a leftover from v1 and are samples; nothing in the v2 app awards points yet.
 - The map shows a straight line to the bin; real walking directions open in Google Maps.
 - OpenStreetMap's free tile server is for light use only.

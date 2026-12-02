@@ -1,0 +1,228 @@
+{
+  "_co2_note": "co2_saved_g = grams of CO2e avoided when this item goes in the right bin. PLACEHOLDER estimates, not sourced: replace with a cited emissions factor before showing these numbers to judges.",
+  "_items_note": "Each item lists English text prompts the AI compares the camera image with ('a photo of …' is added). Add prompts or items here; no retraining needed.",
+  "items": {
+    "plastic_bottle": {
+      "bin": "recycle",
+      "co2_saved_g": 80,
+      "icon": "bottle",
+      "name": {
+        "en": "Plastic bottle",
+        "th": "ขวดพลาสติก",
+        "zh": "塑料瓶",
+        "ko": "플라스틱병"
+      },
+      "prompts": [
+        "a plastic water bottle",
+        "a plastic soda bottle",
+        "an empty PET bottle"
+      ]
+    },
+    "glass_bottle": {
+      "bin": "recycle",
+      "co2_saved_g": 60,
+      "icon": "glass",
+      "name": {
+        "en": "Glass bottle",
+        "th": "ขวดแก้ว",
+        "zh": "玻璃瓶",
+        "ko": "유리병"
+      },
+      "prompts": [
+        "a glass bottle",
+        "a beer bottle"
+      ]
+    },
+    "can": {
+      "bin": "recycle",
+      "co2_saved_g": 120,
+      "icon": "can",
+      "name": {
+        "en": "Can",
+        "th": "กระป๋อง",
+        "zh": "易拉罐",
+        "ko": "캔"
+      },
+      "prompts": [
+        "an aluminium drink can",
+        "a soda can",
+        "a crushed metal can"
+      ]
+    },
+    "paper_box": {
+      "bin": "recycle",
+      "co2_saved_g": 40,
+      "icon": "carton",
+      "name": {
+        "en": "Paper / carton",
+        "th": "กระดาษ / กล่อง",
+        "zh": "纸 / 纸盒",
+        "ko": "종이 / 종이팩"
+      },
+      "prompts": [
+        "a cardboard box",
+        "a paper carton",
+        "a milk carton",
+        "a sheet of paper"
+      ]
+    },
+    "fruit_peel": {
+      "bin": "organic",
+      "co2_saved_g": 20,
+      "icon": "peel",
+      "name": {
+        "en": "Fruit / peel",
+        "th": "ผลไม้ / เปลือก",
+        "zh": "水果 / 果皮",
+        "ko": "과일 / 껍질"
+      },
+      "prompts": [
+        "a banana peel",
+        "a banana",
+        "fruit peel",
+        "a piece of fruit"
+      ]
+    },
+    "food": {
+      "bin": "organic",
+      "co2_saved_g": 30,
+      "icon": "food",
+      "name": {
+        "en": "Food scraps",
+        "th": "เศษอาหาร",
+        "zh": "剩饭菜",
+        "ko": "음식물"
+      },
+      "prompts": [
+        "leftover food",
+        "food scraps",
+        "a pizza",
+        "a plate of food",
+        "cooked rice"
+      ]
+    },
+    "plastic_bag": {
+      "bin": "general",
+      "icon": "bag",
+      "name": {
+        "en": "Plastic bag / wrapper",
+        "th": "ถุงพลาสติก / ซองขนม",
+        "zh": "塑料袋 / 包装",
+        "ko": "비닐봉지 / 포장지"
+      },
+      "prompts": [
+        "a plastic bag",
+        "a snack wrapper",
+        "a chip bag"
+      ]
+    },
+    "cup": {
+      "bin": "general",
+      "icon": "cup",
+      "name": {
+        "en": "Cup",
+        "th": "แก้วน้ำ",
+        "zh": "杯子",
+        "ko": "컵"
+      },
+      "prompts": [
+        "a plastic cup",
+        "a disposable paper coffee cup",
+        "a cup with a straw",
+        "a bubble tea cup"
+      ]
+    },
+    "foam_box": {
+      "bin": "general",
+      "icon": "foam",
+      "name": {
+        "en": "Foam box",
+        "th": "กล่องโฟม",
+        "zh": "泡沫餐盒",
+        "ko": "스티로폼 용기"
+      },
+      "prompts": [
+        "a styrofoam food container",
+        "a foam takeaway box"
+      ]
+    },
+    "straw": {
+      "bin": "general",
+      "icon": "straw",
+      "name": {
+        "en": "Straw",
+        "th": "หลอด",
+        "zh": "吸管",
+        "ko": "빨대"
+      },
+      "prompts": [
+        "plastic drinking straws"
+      ]
+    },
+    "tissue": {
+      "bin": "general",
+      "icon": "tissue",
+      "name": {
+        "en": "Tissue",
+        "th": "ทิชชู่",
+        "zh": "纸巾",
+        "ko": "휴지"
+      },
+      "prompts": [
+        "a used tissue",
+        "a paper napkin"
+      ]
+    },
+    "textile": {
+      "bin": "general",
+      "icon": "towel",
+      "name": {
+        "en": "Towel / cloth",
+        "th": "ผ้าขนหนู / ผ้า",
+        "zh": "毛巾 / 布",
+        "ko": "수건 / 천"
+      },
+      "prompts": [
+        "a towel",
+        "a folded towel",
+        "a towel with a printed picture",
+        "a piece of cloth",
+        "clothing"
+      ]
+    },
+    "mask": {
+      "bin": "general",
+      "icon": "mask",
+      "name": {
+        "en": "Face mask",
+        "th": "หน้ากากอนามัย",
+        "zh": "口罩",
+        "ko": "마스크"
+      },
+      "prompts": [
+        "a disposable face mask"
+      ]
+    },
+    "unknown": {
+      "bin": null,
+      "icon": "unknown",
+      "name": {
+        "en": "Unrecognised item",
+        "th": "ไม่ทราบชนิด",
+        "zh": "未识别物品",
+        "ko": "알 수 없는 물건"
+      },
+      "prompts": []
+    }
+  },
+  "_background_note": "What the camera sees when nobody is holding an item. These stop false scans.",
+  "background_prompts": [
+    "an empty room",
+    "a person's face",
+    "a plain wall",
+    "an empty hand",
+    "a blurry photo",
+    "a person standing",
+    "a ceiling"
+  ]
+}

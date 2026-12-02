@@ -1,0 +1,8 @@
+/* Shared by the mobile app and the staff console: reset, colour tokens, the [hidden] rule. Each page adds its own
+   tokens, type and component rules after this file (mobile/app.css, console/console.css). */
+:root{--bg:#F4F5F1;--card:#fff;--ink:#121514;--mute:#5A6560;--soft:#3D4642;--line:#D5DAD4;--line2:#ECEEE9;--brand:#0E6B3C;
+  --rec:#FFC72C;--org:#1FA463;--gen:#2F6FEB;--warn:#D9822B}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+button{cursor:pointer}
+svg{display:block}

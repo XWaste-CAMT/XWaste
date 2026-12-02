@@ -6,15 +6,10 @@ Env:  PORT (default 8000), HOST (default 0.0.0.0 so phones on the same Wi-Fi can
       SSL_CERT, SSL_KEY: paths to a certificate and key (e.g. made with mkcert) to serve HTTPS. Phones only allow
       location and camera access on HTTPS pages (or on localhost), so set these to test the mobile app on a real phone.
 
-The code lives in backend/, one module per job:
-  config.py   paths, env, config.json, helpers     db.py        schema, connections, migration
-  rules.py    review, photo privacy, input checks   settings.py  station name and location
-  scans.py    create, list, review scans            visits.py    one QR per visit
-  examples.py taught examples                       wallet.py    claim points, redeem rewards
-  stats.py    dashboard numbers and insights        demo.py      sample data
-  station.py  kiosk heartbeat                        routes.py    HTTP handler and API routes
-  bins.py     bin locations (mobile app map)         reports.py   bin problem reports (mobile app)
-  geo.py      coordinates, distance, named areas
+The code lives in backend/, one package per domain (each owns its tables, routes and logic):
+  core/       config, db, geo, http (handler, route table, staff gate), domains (the one list of domains)
+  scans/ bins/ reports/ checks/ dashboard/ staff/ settings/ wallet/ demo/
+The settings live in app/config/*.json (one file per concern). Tools are in app/tools/.
 """
 from http.server import ThreadingHTTPServer
 
@@ -22,9 +17,9 @@ import os
 import ssl
 import sys
 
-from backend.config import DB_PATH, HOST, PORT, STATIC, lan_ip
-from backend.db import init_db
-from backend.routes import Handler
+from backend.core.config import DB_PATH, HOST, PORT, STATIC, lan_ip
+from backend.core.db import init_db
+from backend.core.http import Handler
 
 
 def main():
