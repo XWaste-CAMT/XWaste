@@ -86,6 +86,7 @@ svg{display:block}
 .r-pts small{font-size:clamp(15px,calc(var(--u)*1.45),19px);font-weight:600;color:#3D4642;line-height:1.25}
 /* one QR per visit, shown next to the instructions so it never blocks the next scan */
 .k-visit{display:flex;align-items:center;gap:18px;background:#fff;color:#121514;border-radius:22px;padding:12px 20px 12px 12px;margin-top:calc(var(--u)*.6)}
+.k-visit .qr{flex:none}   /* never let the text squeeze the QR: it overlapped the code and its quiet zone */
 .k-visit .qr svg{width:clamp(104px,calc(var(--u)*11),150px);height:auto}
 .k-visit b{display:block;font-size:clamp(26px,calc(var(--u)*3),40px);font-weight:800;line-height:1;color:#0E6B3C}
 .k-visit span{display:block;font-size:clamp(16px,calc(var(--u)*1.6),21px);font-weight:700;margin-top:4px}
