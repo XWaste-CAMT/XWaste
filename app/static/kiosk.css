@@ -107,6 +107,8 @@ svg{display:block}
 .u-pick b{display:block;font-size:clamp(34px,calc(var(--u)*4),54px);font-weight:800;line-height:1}
 .u-pick span{display:block;font-size:clamp(17px,calc(var(--u)*1.7),23px);font-weight:600;margin-top:6px}
 .u-pick button:active{transform:scale(.98)}
+.u-pick button.dim{opacity:.4}
+.u-tag{display:inline-block;margin-top:12px;font-style:normal;font-size:clamp(16px,calc(var(--u)*1.6),21px);font-weight:700;background:rgba(0,0,0,.14);border-radius:12px;padding:6px 12px}
 
 /* staff drawer */
 .k-staff{position:fixed;right:16px;bottom:16px;z-index:10;width:340px;background:#F4F5F1;color:#121514;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}

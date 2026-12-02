@@ -21,6 +21,7 @@ const STR = {
   sure: { en: '{n}% sure', th: 'มั่นใจ {n}%', zh: '把握 {n}%', ko: '확신도 {n}%' },
   learned: { en: 'Recognised from a taught example', th: 'จำได้จากตัวอย่างที่สอนไว้', zh: '根据已学习的样本识别', ko: '학습한 예시로 인식' },
   unsure_h: { en: 'Not sure. Which bin is it?', th: 'ไม่แน่ใจ ช่วยเลือกถังให้หน่อย', zh: '无法确定，属于哪个垃圾桶？', ko: '잘 모르겠어요. 어느 통인가요?' },
+  likely: { en: 'Likely: {i}', th: 'น่าจะเป็น: {i}', zh: '可能是：{i}', ko: '아마도: {i}' },
   retry: { en: 'Try the camera again', th: 'ลองสแกนใหม่', zh: '重新扫描', ko: '다시 스캔하기' },
   general_hint: { en: 'Anything else, or dirty items', th: 'อื่น ๆ หรือของที่สกปรก', zh: '其他或脏污物品', ko: '그 외 또는 더러운 물건' }
 };
@@ -29,7 +30,7 @@ const HAND = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-
 let camError = '', cfg, ai = null, stream = null, camStarting = false, lang = store.get('rs.lang', 'en'), state = 'loading';
 // States in which the camera keeps classifying. 'result' is included so the next item switches straight over.
 const SCANNING = new Set(['ready', 'detecting', 'result']);
-let loopGen = 0, busy = false, streak = { item: null, n: 0 }, blockItem = null, timer = null, exVersion = '', lastBest = null;
+let loopGen = 0, busy = false, streak = { item: null, n: 0 }, blockItem = null, unsureSince = null, timer = null, exVersion = '', lastBest = null;
 const t = (k, vars = {}) => Object.entries(vars).reduce((s, [a, b]) => s.replace('{' + a + '}', b), tr(STR[k], lang));
 const t2 = (k, l, vars = {}) => Object.entries(vars).reduce((s, [a, b]) => s.replace('{' + a + '}', b), tr(STR[k], l));
 const otherLang = () => lang === 'th' ? 'en' : 'th';
@@ -113,14 +114,22 @@ function onFrame(r) {
   if (!SCANNING.has(state) || busy) return;
   const inResult = state === 'result';                                           // result stays up; only a new item replaces it
   const best = r.best, strong = best && best.p >= cfg.auto_scan_threshold;
-  if (!best || best.p < cfg.auto_scan_threshold / 2) blockItem = null;           // item left the frame
+  if (!best || best.p < cfg.auto_scan_threshold / 2) { blockItem = null; unsureSince = null; }   // item left the frame
   if (!strong || best.item === blockItem) {
     streak = { item: null, n: 0 };
-    if (!inResult) { lastBest = null; if (state === 'detecting') setState('ready'); }
+    if (inResult) return;
+    // Something is in view but the AI can't decide: after a short wait, ask the visitor instead of leaving them stuck.
+    if (best && best.p >= cfg.manual_scan_min && best.item !== blockItem) {
+      unsureSince ??= performance.now();
+      if (performance.now() - unsureSince >= (cfg.unsure_after_ms ?? 1500)) { unsureSince = null; lastBest = null; showUnsure(r, 'camera'); return; }
+      lastBest = best; setState('detecting');
+      return;
+    }
+    lastBest = null; if (state === 'detecting') setState('ready');
     return;
   }
   streak = streak.item === best.item ? { item: best.item, n: streak.n + 1 } : { item: best.item, n: 1 };
-  if (streak.n >= cfg.auto_scan_frames) { blockItem = best.item; streak = { item: null, n: 0 }; lastBest = null; save(best, r, 'camera'); }
+  if (streak.n >= cfg.auto_scan_frames) { blockItem = best.item; unsureSince = null; streak = { item: null, n: 0 }; lastBest = null; save(best, r, 'camera'); }
   else if (!inResult) { lastBest = best; setState('detecting'); }
 }
 
@@ -165,17 +174,25 @@ function showResult(item, best, res) {
 }
 function showUnsure(r, source) {
   busy = true; clearTimeout(timer);
+  if (source === 'camera') blockItem = r.best?.item ?? blockItem;   // don't ask again about the same item until it leaves the frame (or "Try again")
+  // The two likeliest bins, from the AI's top guesses. Bins keep their on-screen order so they still match the real bins.
+  const binP = {}, topItem = {};
+  for (const x of r.ranked || []) {
+    const b = cfg.items[x.item]?.bin; if (!b) continue;
+    binP[b] = (binP[b] || 0) + x.p; if (!topItem[b]) topItem[b] = x.item;
+  }
+  const likely = Object.entries(binP).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([b]) => b);
   const el = $('#unsure');
   el.innerHTML = `
     <div class="u-top"><div>${icon('logo', '', 2.2)} Recycle Smart</div><button id="retry">${esc(t('retry'))}</button></div>
     <div class="u-ask"><div class="q">${icon('unknown', '', 2.2)}</div><div><h1>${esc(t('unsure_h'))}</h1><p lang="${otherLang()}">${esc(t2('unsure_h', otherLang()))}</p></div></div>
-    <div class="u-pick">${Object.entries(cfg.bins).map(([k, b]) => `<button data-bin="${k}" style="background:${b.color};color:${b.ink}">
+    <div class="u-pick">${Object.entries(cfg.bins).map(([k, b]) => `<button data-bin="${k}" class="${likely.length && !likely.includes(k) ? 'dim' : ''}" style="background:${b.color};color:${b.ink}">
       <div class="ic">${b.icons.slice(0, 2).map(i => icon(i, '', 1.8)).join('')}</div>
-      <div><b>${esc(tr(b.name, lang))}</b><span>${esc(k === 'general' ? t('general_hint') : tr(b.hint, lang))}</span></div></button>`).join('')}</div>`;
+      <div><b>${esc(tr(b.name, lang))}</b><span>${esc(k === 'general' ? t('general_hint') : tr(b.hint, lang))}</span>${likely.includes(k) ? `<i class="u-tag">${esc(t('likely', { i: iname(topItem[k]) }))}</i>` : ''}</div></button>`).join('')}</div>`;
   el.hidden = false; setState('unsure');
-  $('#retry').onclick = backToReady;
+  $('#retry').onclick = () => { blockItem = null; backToReady(); };
   el.querySelector('.u-pick').onclick = e => { const b = e.target.closest('button[data-bin]'); if (b) { el.hidden = true; save(null, r, 'manual', b.dataset.bin); } };
-  timer = setTimeout(backToReady, 20000);
+  timer = setTimeout(backToReady, (cfg.unsure_seconds ?? 8) * 1000);
 }
 function backToReady() {
   clearTimeout(timer); $('#result').hidden = true; $('#unsure').hidden = true;
