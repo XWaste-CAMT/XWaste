@@ -56,7 +56,8 @@ CREATE TABLE IF NOT EXISTS examples (
   thumb TEXT, scan_id INTEGER, ts TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
-NEW_SCAN_COLUMNS = {"corrected_item": "TEXT", "reviewed": "INTEGER NOT NULL DEFAULT 0", "thumb": "TEXT", "embedding": "TEXT"}
+NEW_SCAN_COLUMNS = {"corrected_item": "TEXT", "reviewed": "INTEGER NOT NULL DEFAULT 0", "thumb": "TEXT", "embedding": "TEXT",
+                    "scan_ms": "INTEGER"}  # scan_ms: item first seen by the camera -> result shown (camera scans only)
 
 
 def db():
@@ -182,14 +183,16 @@ def create_scan(body, simulated=False, ts=None):
         conf = max(0.0, min(1.0, float(conf)))
     label = str(body.get("label") or "")[:120] or None
     thumb = clean_thumb(body.get("thumb")) if needs_review(cfg, conf) else None   # confident scans keep no photo
+    ms = body.get("scan_ms")
+    ms = int(ms) if isinstance(ms, (int, float)) and not isinstance(ms, bool) and 0 <= ms <= 600_000 else None
     token = secrets.token_urlsafe(9)
     pts = int(cfg["points_per_scan"])
     with db() as c:
         cur = c.execute(
-            "INSERT INTO scans(ts,location,item,label,bin,confidence,source,points,claim_token,simulated,thumb,embedding)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO scans(ts,location,item,label,bin,confidence,source,points,claim_token,simulated,thumb,embedding,scan_ms)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (ts or now(), location, item, label, bin_, conf, source, pts, token, 1 if simulated else 0,
-             thumb, clean_embedding(body.get("embedding"))),
+             thumb, clean_embedding(body.get("embedding")), ms if source == "camera" else None),
         )
         sid = cur.lastrowid
         purge_photos(c, cfg)
@@ -317,7 +320,11 @@ def stats(days, include_sim):
         n_examples = c.execute("SELECT COUNT(*) n FROM examples").fetchone()["n"]
         last = c.execute("SELECT ts FROM scans WHERE simulated=0 ORDER BY id DESC LIMIT 1").fetchone()
         redeemed = c.execute("SELECT COUNT(*) n FROM redemptions").fetchone()["n"]
+        # Time to bin: real camera scans only. Sample data never has timings, so this number is always measured.
+        times = sorted(r["scan_ms"] for r in c.execute(
+            "SELECT scan_ms FROM scans WHERE substr(ts,1,10)>=? AND simulated=0 AND source='camera' AND scan_ms IS NOT NULL", (start,)))
     return {
+        "time_to_bin": {"median_ms": median(times), "n": len(times)},
         "days": days, "total": total, "by_bin": by_bin, "by_item": by_item, "by_location": by_loc,
         "by_hour": hours, "by_day": [{"date": d, **v} for d, v in dayrows.items()],
         "points_issued": p["issued"], "points_claimed": p["claimed"], "corrections": p["wrong"],
@@ -325,6 +332,13 @@ def stats(days, include_sim):
         "needs_review": review, "examples": n_examples, "last_scan": last["ts"] if last else None,
         "redemptions": redeemed, "station": station_status(), "settings": get_settings(),
     }
+
+
+def median(xs):
+    if not xs:
+        return None
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
 
 
 def add_demo_data(n=320):

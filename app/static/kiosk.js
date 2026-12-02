@@ -30,7 +30,7 @@ const HAND = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-
 let camError = '', cfg, ai = null, stream = null, camStarting = false, lang = store.get('rs.lang', 'en'), state = 'loading';
 // States in which the camera keeps classifying. 'result' is included so the next item switches straight over.
 const SCANNING = new Set(['ready', 'detecting', 'result']);
-let loopGen = 0, busy = false, streak = { item: null, n: 0 }, blockItem = null, unsureSince = null, timer = null, exVersion = '', lastBest = null;
+let loopGen = 0, busy = false, streak = { item: null, n: 0 }, blockItem = null, unsureSince = null, presentSince = null, timer = null, exVersion = '', lastBest = null;
 const t = (k, vars = {}) => Object.entries(vars).reduce((s, [a, b]) => s.replace('{' + a + '}', b), tr(STR[k], lang));
 const t2 = (k, l, vars = {}) => Object.entries(vars).reduce((s, [a, b]) => s.replace('{' + a + '}', b), tr(STR[k], l));
 const otherLang = () => lang === 'th' ? 'en' : 'th';
@@ -99,7 +99,8 @@ async function loop(gen) {
   if (gen !== loopGen || !stream || !ai) return;
   const v = $('#video');
   if (v.readyState >= 2 && !busy && SCANNING.has(state)) {
-    try { const r = await ai.classify(v, 0.8); if (gen === loopGen) onFrame(r); } catch (e) { console.error(e); }
+    const t0 = performance.now();   // when this frame was taken, for the time-to-bin measurement
+    try { const r = await ai.classify(v, 0.8); if (gen === loopGen) onFrame(r, t0); } catch (e) { console.error(e); }
   }
   if (gen === loopGen) setTimeout(() => loop(gen), cfg.loop_ms ?? 60);
 }
@@ -109,12 +110,13 @@ function showDebug(r) {
     `<li><span>nothing / background</span><b>${Math.round(r.none * 100)}%</b></li>` +
     (r.taught ? `<li><span>closest taught example</span><b>${r.taught.sim.toFixed(2)}</b></li>` : '');
 }
-function onFrame(r) {
+function onFrame(r, t0 = performance.now()) {
   showDebug(r);
   if (!SCANNING.has(state) || busy) return;
   const inResult = state === 'result';                                           // result stays up; only a new item replaces it
   const best = r.best, strong = best && best.p >= cfg.auto_scan_threshold;
-  if (!best || best.p < cfg.auto_scan_threshold / 2) { blockItem = null; unsureSince = null; }   // item left the frame
+  if (!best || best.p < cfg.auto_scan_threshold / 2) { blockItem = null; unsureSince = null; presentSince = null; }   // item left the frame
+  if (best && best.p >= cfg.manual_scan_min && best.item !== blockItem) presentSince ??= t0;   // a new item came into view
   if (!strong || best.item === blockItem) {
     streak = { item: null, n: 0 };
     if (inResult) return;
@@ -129,19 +131,23 @@ function onFrame(r) {
     return;
   }
   streak = streak.item === best.item ? { item: best.item, n: streak.n + 1 } : { item: best.item, n: 1 };
-  if (streak.n >= cfg.auto_scan_frames) { blockItem = best.item; unsureSince = null; streak = { item: null, n: 0 }; lastBest = null; save(best, r, 'camera'); }
+  if (streak.n >= cfg.auto_scan_frames) {
+    const ms = Math.round(performance.now() - (presentSince ?? t0));   // item first seen -> result about to show
+    blockItem = best.item; unsureSince = null; presentSince = null; streak = { item: null, n: 0 }; lastBest = null;
+    save(best, r, 'camera', undefined, ms);
+  }
   else if (!inResult) { lastBest = best; setState('detecting'); }
 }
 
 /* ---------- saving + result ---------- */
-async function save(best, r, source, chosenBin) {
+async function save(best, r, source, chosenBin, scanMs) {
   busy = true; clearTimeout(timer); setState('saving');   // stop the old result's timer from closing the new one
   const item = best ? best.item : 'unknown';
   // Privacy: send a photo only when staff will need to review this scan. Confident scans keep just the item and the AI's numbers.
   const review = !best || best.p < cfg.review_below;
   try {
     const res = await api('/api/scans', { method: 'POST', body: {
-      item, label: best?.label, confidence: best ? best.p : null, source, bin: chosenBin,
+      item, label: best?.label, confidence: best ? best.p : null, source, bin: chosenBin, scan_ms: scanMs,
       thumb: r && review ? ai.thumb(r.canvas) : undefined, embedding: r ? r.embedding : undefined } });
     busy = false; showResult(item, best, res);
   } catch (e) { toast('Could not save the scan: ' + e.message, true); busy = false; setState('ready'); }

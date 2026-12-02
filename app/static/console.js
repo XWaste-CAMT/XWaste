@@ -52,6 +52,8 @@
       ['Scans', d.total.toLocaleString(), period.toLowerCase()],
       ['Recycle share', pct(d.by_bin.recycle || 0, d.total), 'of sorted items'],
       ['Points claimed', d.points_claimed.toLocaleString(), `of ${d.points_issued.toLocaleString()} issued`],
+      ['Time to bin', d.time_to_bin.n ? (d.time_to_bin.median_ms / 1000).toFixed(1) + ' s' : '–',
+        d.time_to_bin.n ? `median of ${d.time_to_bin.n} real camera scans` : 'no real camera scans yet'],
       ['Needs review', d.needs_review, d.needs_review ? 'tap to review' : 'all clear', '#review']
     ].map(([l, v, n, href]) => `<${href ? `a href="${href}"` : 'div'} class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b><small>${esc(n)}</small></${href ? 'a' : 'div'}>`).join('');
     // hours
