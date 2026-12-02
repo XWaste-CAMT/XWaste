@@ -5,7 +5,8 @@ import { api, esc } from '../../shared/api.js';
 import { icon } from '../../shared/icons.js';
 import { $, S, t, iname, bname, jpeg, loadImage, toast } from '../state.js';
 import { getPosition, quickPosition } from '../geo.js';
-import { unlockSound, playDing, playWrong } from './sound.js';
+import { getWalletId, recordCheck, showPoints } from '../wallet.js';
+import { unlockSound, playDing, playWrong } from '../../shared/sound.js';
 
 const root = () => $('#s-scan');
 let stream = null, last = null;   // last: { photo, r, best } of the current result
@@ -13,11 +14,90 @@ let mode = 'item';               // 'item': the next photo is the item; 'bin': i
 let binCtx = null;               // the result a bin check belongs to: { item, photo, best, res }
 
 /* ---------- views ---------- */
+/* Bin legend: one icon per bin, in a row. Tapping an icon opens its examples in the panel under the row; one bin is open at a time. */
 function binCards() {
-  return Object.entries(S.cfg.bins).map(([k, b]) => `<div class="legend-bin" style="--c:${b.color};--ink:${b.ink};--tint:${b.tint};--tink:${b.tint_ink}">
-    <span class="lb-dot">${icon(b.icons[0], '', 2)}</span><b>${esc(bname(k))}</b>
-    <ul class="chips">${(b.chips || []).map(c => `<li>${icon(c.icon)}<span>${esc(c.name[S.lang] ?? c.name.en)}</span></li>`).join('')}</ul></div>`).join('');
+  return Object.entries(S.cfg.bins).map(([k, b]) => `<div class="legend-bin" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(bname(k))}" data-bin="${esc(k)}" style="--c:${b.color};--ink:${b.ink};--tint:${b.tint};--tink:${b.tint_ink}">
+    <span class="lb-dot">${icon(b.icons[0], '', 2)}</span></div>`).join('');
 }
+function binDetail(k) {
+  const b = S.cfg.bins[k];
+  return `<div class="ld-head" style="--c:${b.color};--ink:${b.ink};--tink:${b.tint_ink}"><span class="lb-dot">${icon(b.icons[0], '', 2)}</span><b>${esc(bname(k))}</b></div>
+    <span class="chips">${(b.chips || []).map(c => `<span class="chip-ex">${icon(c.icon)}<span>${esc(c.name[S.lang] ?? c.name.en)}</span></span>`).join('')}</span>`;
+}
+
+/* The examples panel lives on the phone frame (not in the scrolling screen), so it centres on the screen.
+   Opening grows it out of the tapped icon, Genie-style; closing shrinks it back into the icon. */
+let openCard = null, overlay = null;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* The genie: the panel scales toward the tapped icon, with the icon as the transform origin. Scaling about that point
+   pulls the panel into the icon with no sideways drift, so the motion stays smooth and the text does not wobble.
+   The keyframes are sampled from one easing curve, so the browser only interpolates small, even steps. */
+const easeOut = t => 1 - Math.pow(1 - t, 3);   // opening: fast start, soft landing
+const easeIn = t => Math.pow(t, 2.4);          // closing: slow start, quick finish
+function genieFrames(s, ease, closing) {
+  const N = 18, frames = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, k = ease(t);
+    // opening: from the icon's size up to full size, fading in early; closing: back down into the icon, fading out late
+    const scale = closing ? 1 - (1 - s) * k : s + (1 - s) * k;
+    const opacity = closing ? 1 - Math.max(0, (t - 0.5) * 2) : Math.min(1, t * 2.2);
+    frames.push({ transform: `scale(${scale.toFixed(4)})`, opacity, offset: t });
+  }
+  return frames;
+}
+/* Puts the transform origin on the tapped icon, measured inside the panel's box. */
+function originAt(card) {
+  const c = card.getBoundingClientRect(), p = overlay.detail.getBoundingClientRect();
+  overlay.detail.style.transformOrigin = `${c.left + c.width / 2 - p.left}px ${c.top + c.height / 2 - p.top}px`;
+  return c.width / p.width;   // the icon's size relative to the panel
+}
+
+function showExamples(card) {
+  const d = overlay.detail;
+  d.getAnimations().forEach(a => a.cancel());
+  overlay.scrim.getAnimations().forEach(a => a.cancel());   // a finished fade-out holds opacity 0 until cancelled
+  d.innerHTML = binDetail(card.dataset.bin);
+  d.hidden = false;
+  overlay.scrim.hidden = false;
+  if (reduced()) return;
+  const s = originAt(card);
+  d.animate(genieFrames(s, easeOut, false), { duration: 430, easing: 'linear' });
+  overlay.scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+}
+
+function hideExamples(card) {
+  const d = overlay.detail;
+  d.getAnimations().forEach(a => a.cancel());
+  overlay.scrim.getAnimations().forEach(a => a.cancel());
+  const done = () => { d.getAnimations().forEach(a => a.cancel()); overlay.scrim.getAnimations().forEach(a => a.cancel()); d.hidden = true; d.innerHTML = ''; overlay.scrim.hidden = true; };
+  if (reduced() || !card?.isConnected) return done();
+  const s = originAt(card);
+  d.animate(genieFrames(s, easeIn, true), { duration: 330, easing: 'linear', fill: 'forwards' }).onfinish = done;
+  overlay.scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+}
+
+function closeBin() {
+  if (!overlay) return;
+  const card = openCard;
+  openCard = null;
+  root().querySelector('.legend-wrap')?.classList.remove('has-open');
+  root().querySelectorAll('.legend-bin.open').forEach(c => { c.classList.remove('open'); c.setAttribute('aria-expanded', 'false'); });
+  hideExamples(card);
+}
+
+function toggleBin(e) {
+  const card = e.target.closest?.('.legend-bin');
+  if (!card) return;
+  if (openCard === card) return closeBin();   // the same bin again: close
+  root().querySelectorAll('.legend-bin.open').forEach(c => { c.classList.remove('open'); c.setAttribute('aria-expanded', 'false'); });
+  openCard = card;
+  card.classList.add('open');
+  card.setAttribute('aria-expanded', 'true');
+  root().querySelector('.legend-wrap')?.classList.add('has-open');   // the other bins fade
+  showExamples(card);
+}
+
 function aiLine() {
   if (S.ai) return `<p class="ai ok">${icon('check')}${esc(t('ai_ready'))}</p>`;
   if (S.ai === false) return `<p class="ai bad">${icon('warn')}${esc(t('ai_failed'))}</p>`;
@@ -25,11 +105,12 @@ function aiLine() {
 }
 const CORNERS = '<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>';
 function home() {
+  closeBin();
   stopCam();
   mode = 'item';
   root().innerHTML = `<div class="pad scan-home">
     <div class="sh-top"><h1>${esc(t('scan_h'))}</h1><p class="sub">${esc(t('scan_sub'))}</p>
-      <div class="legend3">${binCards()}</div></div>
+      <p class="sh-label">${esc(t('trash_types'))}</p><div class="legend-wrap"><div class="legend3">${binCards()}</div></div></div>
     <div class="sh-mid"><div class="vf-wrap"><div class="vf" id="vf">${CORNERS}</div></div><div id="aiLine">${aiLine()}</div></div>
     <div class="cam-row">
       <button class="round-btn side" id="gallery" aria-label="${esc(t('from_gallery'))}" title="${esc(t('from_gallery'))}">${icon('photo', '', 1.8)}</button>
@@ -135,7 +216,7 @@ function shoot(v) {
 /* One still photo has been taken: it is either the item or the bin, depending on the mode. */
 function captured(src) { return mode === 'bin' ? analyseBin(src) : analyse(src); }
 function stopCam() { stream?.getTracks().forEach(tk => tk.stop()); stream = null; }
-export const leaveScan = stopCam;
+export function leaveScan() { stopCam(); closeBin(); }
 
 async function onFile(e) {
   const f = e.target.files?.[0]; e.target.value = '';
@@ -190,7 +271,9 @@ async function analyseBin(src) {
   let out;
   try {
     const pos = await getPosition(5000, 120000);   // the visitor is at the bin now: wait a little for a real fix
-    out = await api('/api/bin-checks', { method: 'POST', body: { item: binCtx.item, seen_bin: b.bin, confidence: b.p, lat: pos?.lat, lng: pos?.lng } });
+    out = await api('/api/bin-checks', { method: 'POST', body: { item: binCtx.item, seen_bin: b.bin, confidence: b.p, lat: pos?.lat, lng: pos?.lng, wallet: getWalletId() } });
+    recordCheck(out);   // this phone's own history: feeds the Profile counts
+    if (out.points != null) showPoints(out.points);
   } catch (e) {
     toast(t('saved_off'), true);
     return result(binCtx.photo, binCtx.best, binCtx.res);
@@ -219,7 +302,7 @@ function binOutcome(out) {
       <div class="r-hero"><div class="r-bin">${icon('check', '', 1.6)}</div>
         <b class="r-name">${esc(t('ok_h'))}</b>
         <p class="r-put">${esc(out.co2_g > 0 ? t('ok_body', { g: Math.round(out.co2_g) }) : t('ok_body_nog'))}</p>
-        <p class="r-put r-stat">${esc(t('ok_stat', { pct: out.today.pct }))}</p></div>
+        <p class="r-put r-stat">${esc(t('ok_stat', { pct: out.today.pct }))}</p>${out.points_earned > 0 ? `<p class="r-put r-stat">${esc(t('points_earned', { n: out.points_earned }))}</p>` : ''}</div>
       <div class="r-actions"><button class="r-btn primary" id="again">${icon('scan')}${esc(t('scan_again'))}</button>
         <button class="r-btn ghost" id="goMap">${icon('route')}${esc(t('find_bin'))}</button></div></div>`;
     $('#again').onclick = takePhoto;
@@ -262,6 +345,12 @@ export function renderScan() {
 }
 
 export function initScan() {
+  $('.phone').insertAdjacentHTML('beforeend', '<div class="legend-scrim" hidden></div><div class="legend-detail" hidden></div>');
+  overlay = { scrim: $('.phone .legend-scrim'), detail: $('.phone .legend-detail') };
+  overlay.scrim.onclick = closeBin;
+  overlay.detail.onclick = closeBin;
+  root().addEventListener('click', toggleBin);
+  root().addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.legend-bin')) { e.preventDefault(); toggleBin(e); } });
   $('#camIn').onchange = onFile;
   $('#galIn').onchange = onFile;
 }

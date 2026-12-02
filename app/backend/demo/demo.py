@@ -51,7 +51,7 @@ def add_demo_data(n=320, district_n=None):
     cfg = load_config()
     rng = random.Random()
     items = [k for k, v in cfg["items"].items() if v["bin"]]
-    weights = [6, 3, 4, 3, 4, 4, 5, 4, 2, 1, 2, 1, 1][: len(items)]
+    weights = ([6, 3, 4, 3, 4, 4, 5, 4, 2, 1, 2, 1, 1] + [1] * len(items))[: len(items)]   # 1 for any item past the listed ones (e.g. hazardous)
     hour_w = [0, 0, 0, 0, 0, 1, 2, 4, 6, 8, 9, 10, 10, 9, 8, 8, 9, 11, 13, 14, 12, 8, 4, 1]
     loc_w = [3, 4, 3, 5]
     nowdt = datetime.now()

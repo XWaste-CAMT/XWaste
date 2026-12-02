@@ -6,7 +6,7 @@ A **mobile app** that helps tourists sort their waste. Take a photo of an item, 
 
 ## The flow
 
-1. **Scan.** The user takes a photo of the item (one still capture, not a live video feed, so the AI gets a sharp frame and is more accurate). The result shows the item, the confidence and the bin colour: yellow RECYCLE, green ORGANIC, blue GENERAL. If the AI is unsure, the user picks the bin or retakes the photo.
+1. **Scan.** The user takes a photo of the item (one still capture, not a live video feed, so the AI gets a sharp frame and is more accurate). The result shows the item, the confidence and the bin colour: yellow RECYCLE, green ORGANIC, blue GENERAL, red HAZARDOUS. If the AI is unsure, the user picks the bin or retakes the photo.
 2. **Find the bin.** A map (OpenStreetMap) shows the user's position and the nearest bin that takes this type of waste, with the distance, a line to the bin and a **Directions** button that opens Google Maps for turn-by-turn walking directions.
 3. **Check the bin.** After the AI names the item, the user photographs the bin they are about to use. The AI reads the bin's colour. A green screen with a ding means the bin matches (it shows the CO₂ saved and the share of today's items sorted correctly). A red screen with a buzz means the wrong bin, and the screen says which bin the item goes in.
 4. **Report a problem.** At a bin, the user can report an issue: full, broken, missing, dirty or wrong bin type, with an optional photo and note. The location is filled in automatically and the report appears on the staff dashboard.
@@ -45,7 +45,7 @@ Sessions last 12 hours. After 8 failed sign-ins from one address, sign-in pauses
 python3 app/tools/import_osm_bins.py            # litter bins + recycling points from OpenStreetMap, area set in app/config/places.json
 ```
 
-OpenStreetMap has few bins in Chiang Mai (19 in the test area, 5 recycling, 0 organic) and usually doesn't say which waste a litter bin takes (they come in as GENERAL). For the demo spot, add the real bins and their types in the console under **Bins & reports**. Run with `--dry-run` to preview, `--update` to refresh. If it says the servers are busy, try again in a few minutes.
+OpenStreetMap has few bins in Chiang Mai (19 in the test area, 5 recycling, 0 organic) and usually doesn't say which waste a litter bin takes (they come in as GENERAL). For the demo spot, add the real bins and their types in the console under **Bins & reports**. Visitors can also add a bin with the green **+** button on the map (`POST /api/bins/suggest`, public, limits in `app/config/bins_users.json`); it shows "Added by a user" and staff can edit or deactivate it. Run with `--dry-run` to preview, `--update` to refresh. If it says the servers are busy, try again in a few minutes.
 
 ## Run and check each flow
 
@@ -58,7 +58,7 @@ Open **http://localhost:8000/app** in Chrome or Safari on the laptop. It shows i
 
 **1 · Scan**
 1. Tap **Take photo**. On a laptop a viewfinder opens: hold up an item and press the round shutter. On a phone the camera app opens. Or use **Choose from gallery**.
-2. Expected: "Looking at your photo…", then a full-colour result with the item name, "% sure", the bin (yellow RECYCLE / green ORGANIC / blue GENERAL) and **Find the nearest bin**.
+2. Expected: "Looking at your photo…", then a full-colour result with the item name, "% sure", the bin (yellow RECYCLE / green ORGANIC / blue GENERAL / red HAZARDOUS) and **Find the nearest bin**.
 3. Unsure photo (e.g. a blank wall): "Not sure. Which bin is it?" with the likeliest bins outlined. Pick one.
 4. Check: console > **Overview** counts the scan under the area where it was taken ("Other area" outside the four named spots). Unsure scans appear in **Review & teach**.
 
@@ -90,7 +90,7 @@ Then open the `https://<laptop-ip>:8000/app` address the server prints. The phon
 | Part | Where |
 |---|---|
 | Page, styles, wiring | `app/web/mobile/app.html`, `app.css`, `ui.css`, `app.js` (shared: `app/web/shared/`) |
-| Screens | `app/web/mobile/scan/`, `map/` (Leaflet map), `report/` (each with its own `.css`) |
+| Screens | `app/web/mobile/scan/`, `map/` (Leaflet map), `report/`, `reward/`, `profile/` (each with its own `.css`) |
 | Location, text, shared state | `app/web/mobile/geo.js`, `strings/` (one file per area), `state.js` |
 | Backend | `app/backend/bins/`, `reports/`, `core/geo.py` (+ app scans in `scans/`) |
 | OSM import | `app/tools/import_osm_bins.py` |

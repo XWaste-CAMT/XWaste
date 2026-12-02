@@ -32,3 +32,12 @@ export function playWrong() {
   tone(196, 0, 0.22, 'square', 0.1);    // G3
   tone(146.8, 0.24, 0.4, 'square', 0.1); // D3
 }
+
+/* A redemption went through: a short rising chime (C5, E5, G5, C6). */
+export function playSuccess() {
+  if (!ctx || ctx.state !== 'running') return;
+  tone(523.25, 0, 0.25, 'sine', 0.22);     // C5
+  tone(659.25, 0.12, 0.25, 'sine', 0.22);  // E5
+  tone(783.99, 0.24, 0.3, 'sine', 0.22);   // G5
+  tone(1046.5, 0.36, 0.6, 'sine', 0.18);   // C6
+}

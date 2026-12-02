@@ -84,7 +84,7 @@ function pickDistrict(name, from) {
 /* table */
 const COLS = [
   ['name', 'District', d => d.name], ['items', 'Items', d => d.items], ['recycle', 'Recycle', d => d.by_bin.recycle || 0],
-  ['organic', 'Organic', d => d.by_bin.organic || 0], ['general', 'General', d => d.by_bin.general || 0],
+  ['organic', 'Organic', d => d.by_bin.organic || 0], ['general', 'General', d => d.by_bin.general || 0], ['hazardous', 'Hazardous', d => d.by_bin.hazardous || 0],
   ['reports', 'Open reports', d => d.reports_open], ['wrong', 'Wrong-bin', d => wrongPct(d)]
 ];
 function renderTable() {
@@ -97,7 +97,7 @@ function renderTable() {
   });
   $('#distTable').innerHTML = rows.length ? `<table><thead><tr>${COLS.map(([k, l]) => `<th scope="col" aria-sort="${k === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-k="${k}" class="${k === 'name' ? '' : 'num'}">${esc(l)}<span aria-hidden="true">${k === sortKey ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</span></button></th>`).join('')}</tr></thead><tbody>${rows.map(d => {
     const w = wrongPct(d);
-    return `<tr data-n="${esc(d.name)}" class="${hl === d.name ? 'hl' : ''}" tabindex="0" aria-selected="${hl === d.name}"><th scope="row">${esc(d.name)}${d.name_th ? `<small>${esc(d.name_th)}</small>` : ''}</th><td>${d.items.toLocaleString()}</td><td>${d.by_bin.recycle || 0}</td><td>${d.by_bin.organic || 0}</td><td>${d.by_bin.general || 0}</td><td class="${d.reports_open ? 'bad' : ''}">${d.reports_open}</td><td>${w == null ? '<span class="mute">–</span>' : w + '%'}</td></tr>`;
+    return `<tr data-n="${esc(d.name)}" class="${hl === d.name ? 'hl' : ''}" tabindex="0" aria-selected="${hl === d.name}"><th scope="row">${esc(d.name)}${d.name_th ? `<small>${esc(d.name_th)}</small>` : ''}</th><td>${d.items.toLocaleString()}</td><td>${d.by_bin.recycle || 0}</td><td>${d.by_bin.organic || 0}</td><td>${d.by_bin.general || 0}</td><td>${d.by_bin.hazardous || 0}</td><td class="${d.reports_open ? 'bad' : ''}">${d.reports_open}</td><td>${w == null ? '<span class="mute">–</span>' : w + '%'}</td></tr>`;
   }).join('')}</tbody></table>` : '<p class="empty">No districts loaded.</p>';
   const total = drows().reduce((a, d) => a + d.items, 0);
   $('#distSub').textContent = total ? `${total.toLocaleString()} items sorted across ${drows().length} districts. Click a district to highlight it.` : 'No items sorted in this period yet. Click a district to highlight it.';

@@ -9,4 +9,5 @@ CREATE TABLE IF NOT EXISTS bin_checks (         -- a visitor photographed the bi
   seen_bin TEXT NOT NULL,                       -- the bin the AI saw in the photo
   correct INTEGER NOT NULL, confidence REAL, co2_g REAL NOT NULL DEFAULT 0, lat REAL, lng REAL);
 """
-MIGRATIONS = [add_columns("bin_checks", {"district": "TEXT", "simulated": "INTEGER NOT NULL DEFAULT 0"})]
+MIGRATIONS = [add_columns("bin_checks", {"district": "TEXT", "simulated": "INTEGER NOT NULL DEFAULT 0",
+                                     "wallet": "TEXT", "points": "INTEGER NOT NULL DEFAULT 0"})]

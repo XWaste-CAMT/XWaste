@@ -8,7 +8,7 @@ Sample bins are stored with source='sample' and a name starting "Sample: ", and 
 They are not real bins: real bins come from OpenStreetMap (import_osm_bins.py) or are added by users and staff.
 Re-running replaces the sample bins rather than duplicating them. Uses the database in RS_DB, or the default one.
 
-Layout around config/places.json map_default_center (18.7884, 98.9853): RECYCLE, GENERAL and one mixed bin are present,
+Layout around config/places.json map_default_center (18.7884, 98.9853): RECYCLE, GENERAL, one mixed bin and one HAZARDOUS bin are present,
 and NO active bin accepts ORGANIC, so the ORGANIC filter shows its empty state. Re-run after editing SAMPLE_BINS.
 """
 import argparse
@@ -26,6 +26,7 @@ SAMPLE_BINS = [
     ("Sample: general bin (west)",      18.7870, 98.9833, "general", 1),
     ("Sample: general bin (north-east)", 18.7940, 98.9900, "general", 1),
     ("Sample: recycle + general (mixed)", 18.7860, 98.9880, "recycle,general", 1),
+    ("Sample: hazardous bin (centre)",  18.7889, 98.9858, "hazardous", 1),
     ("Sample: recycle bin (far, inactive)", 18.8100, 99.0100, "recycle", 0),
 ]
 

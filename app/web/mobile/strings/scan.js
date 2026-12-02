@@ -22,4 +22,6 @@ export const SCAN = {
   learned: { en: 'Recognised from a taught example', th: 'จำได้จากตัวอย่างที่สอนไว้', zh: '根据已学习的样本识别', ko: '학습한 예시로 인식' },
   saved_off: { en: 'Could not save this scan (offline?). The answer is still right.', th: 'บันทึกการสแกนไม่ได้ (ออฟไลน์?) แต่คำตอบยังถูกต้อง', zh: '无法保存本次扫描（离线？），结果仍然有效', ko: '스캔을 저장하지 못했어요(오프라인?). 결과는 맞아요' },
   cam_blocked: { en: 'Camera blocked. Allow camera access in the browser, or choose a photo.', th: 'กล้องถูกบล็อก อนุญาตกล้องในเบราว์เซอร์ หรือเลือกรูป', zh: '摄像头被阻止。请在浏览器中允许，或选择照片', ko: '카메라가 차단됐어요. 브라우저에서 허용하거나 사진을 고르세요' },
+  trash_types: { en: 'Trash types', th: 'ประเภทขยะ', zh: '垃圾类型', ko: '쓰레기 종류' },
+  points_earned: { en: '+{n} points', th: '+{n} แต้ม', zh: '+{n} 积分', ko: '+{n} 포인트' }
 };
