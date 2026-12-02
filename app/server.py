@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS scans (
   confidence REAL,                  -- 0..1, null when the visitor picked the bin
   source TEXT NOT NULL,             -- camera | photo | manual
   points INTEGER NOT NULL,
-  claim_token TEXT UNIQUE,
+  claim_token TEXT UNIQUE,          -- legacy per-scan QR; points are now claimed per visit (visits table)
   claimed_by TEXT,
   claimed_at TEXT,
   simulated INTEGER NOT NULL DEFAULT 0
@@ -55,9 +55,13 @@ CREATE TABLE IF NOT EXISTS examples (
   id INTEGER PRIMARY KEY AUTOINCREMENT, item TEXT NOT NULL, embedding TEXT NOT NULL,
   thumb TEXT, scan_id INTEGER, ts TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS visits (           -- one visitor's items at one station; claimed with one QR
+  id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE NOT NULL, location TEXT NOT NULL,
+  started TEXT NOT NULL, last TEXT NOT NULL, items INTEGER NOT NULL DEFAULT 0, points INTEGER NOT NULL DEFAULT 0,
+  claimed_by TEXT, claimed_at TEXT);
 """
 NEW_SCAN_COLUMNS = {"corrected_item": "TEXT", "reviewed": "INTEGER NOT NULL DEFAULT 0", "thumb": "TEXT", "embedding": "TEXT",
-                    "scan_ms": "INTEGER"}  # scan_ms: item first seen by the camera -> result shown (camera scans only)
+                    "scan_ms": "INTEGER", "visit_id": "INTEGER"}  # scan_ms: item first seen by the camera -> result shown (camera scans only)
 
 
 def db():
@@ -185,18 +189,49 @@ def create_scan(body, simulated=False, ts=None):
     thumb = clean_thumb(body.get("thumb")) if needs_review(cfg, conf) else None   # confident scans keep no photo
     ms = body.get("scan_ms")
     ms = int(ms) if isinstance(ms, (int, float)) and not isinstance(ms, bool) and 0 <= ms <= 600_000 else None
-    token = secrets.token_urlsafe(9)
+    ts = ts or now()
     pts = int(cfg["points_per_scan"])
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        visit = None
+        if not simulated:  # sample data has no visits
+            visit = open_visit(c, cfg, body.get("visit"), location, ts)
+            if visit["items"] >= int(cfg.get("max_point_items_per_visit", 5)):
+                pts = 0  # cap per visit, so re-waving items does not farm points
         cur = c.execute(
-            "INSERT INTO scans(ts,location,item,label,bin,confidence,source,points,claim_token,simulated,thumb,embedding,scan_ms)"
+            "INSERT INTO scans(ts,location,item,label,bin,confidence,source,points,simulated,thumb,embedding,scan_ms,visit_id)"
             " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (ts or now(), location, item, label, bin_, conf, source, pts, token, 1 if simulated else 0,
-             thumb, clean_embedding(body.get("embedding")), ms if source == "camera" else None),
+            (ts, location, item, label, bin_, conf, source, pts, 1 if simulated else 0,
+             thumb, clean_embedding(body.get("embedding")), ms if source == "camera" else None, visit and visit["id"]),
         )
         sid = cur.lastrowid
+        if visit:
+            c.execute("UPDATE visits SET items=items+1, points=points+?, last=? WHERE id=?", (pts, ts, visit["id"]))
         purge_photos(c, cfg)
-    return {"id": sid, "bin": bin_, "points": pts, "token": token}
+    out = {"id": sid, "bin": bin_, "points": pts}
+    if visit:
+        out["visit"] = {"token": visit["token"], "items": visit["items"] + 1, "points": visit["points"] + pts}
+    return out
+
+
+def open_visit(c, cfg, token, location, ts):
+    """Continue the kiosk's current visit if it is still open, else start a new one."""
+    if token:
+        v = c.execute("SELECT * FROM visits WHERE token=?", (str(token),)).fetchone()
+        if v and not v["claimed_by"] and v["location"] == location and \
+                (datetime.fromisoformat(ts) - datetime.fromisoformat(v["last"])).total_seconds() <= int(cfg.get("visit_gap_seconds", 45)):
+            return v
+    tok = secrets.token_urlsafe(9)
+    c.execute("INSERT INTO visits(token,location,started,last) VALUES(?,?,?,?)", (tok, location, ts, ts))
+    return c.execute("SELECT * FROM visits WHERE token=?", (tok,)).fetchone()
+
+
+def visit_status(token):
+    with db() as c:
+        v = c.execute("SELECT items,points,claimed_by FROM visits WHERE token=?", (token,)).fetchone()
+    if not v:
+        raise ApiError(404, "visit not found")
+    return {"items": v["items"], "points": v["points"], "claimed": v["claimed_by"] is not None}
 
 
 def add_example(c, item, embedding, thumb, scan_id):
@@ -391,19 +426,22 @@ def get_wallet(wid):
 
 
 def claim(body):
-    token, wid = body.get("token"), body.get("wallet")
+    """Claim a whole visit (all items scanned in it) into a wallet."""
+    token, wid = str(body.get("token") or ""), body.get("wallet")
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
         if not c.execute("SELECT 1 FROM wallets WHERE id=?", (wid,)).fetchone():
             raise ApiError(404, "wallet not found")
-        s = c.execute("SELECT id,points,claimed_by,item,bin FROM scans WHERE claim_token=?", (token,)).fetchone()
-        if not s:
+        v = c.execute("SELECT id,items,points,claimed_by FROM visits WHERE token=?", (token,)).fetchone()
+        if not v:
             raise ApiError(404, "unknown code")
-        if s["claimed_by"]:
+        if v["claimed_by"]:
             raise ApiError(409, "already claimed")
-        c.execute("UPDATE scans SET claimed_by=?, claimed_at=? WHERE id=?", (wid, now(), s["id"]))
-        c.execute("UPDATE wallets SET points=points+? WHERE id=?", (s["points"], wid))
-    return {"added": s["points"], "item": s["item"], "bin": s["bin"], "wallet": get_wallet(wid)}
+        t = now()
+        c.execute("UPDATE visits SET claimed_by=?, claimed_at=? WHERE id=?", (wid, t, v["id"]))
+        c.execute("UPDATE scans SET claimed_by=?, claimed_at=? WHERE visit_id=?", (wid, t, v["id"]))
+        c.execute("UPDATE wallets SET points=points+? WHERE id=?", (v["points"], wid))
+    return {"added": v["points"], "items": v["items"], "wallet": get_wallet(wid)}
 
 
 def redeem(body):
@@ -508,6 +546,8 @@ class Handler(SimpleHTTPRequestHandler):
             return new_wallet()
         if len(parts) == 4 and parts[:3] == ["", "api", "wallets"] and G:
             return get_wallet(parts[3])
+        if len(parts) == 4 and parts[:3] == ["", "api", "visits"] and G:
+            return visit_status(parts[3])
         if p == "/api/claim" and P:
             return claim(self.body())
         if p == "/api/redeem" and P:

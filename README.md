@@ -54,10 +54,11 @@ If the screen says **"Camera is off"**:
 
 ### 5. Try the demo
 
-1. Hold an item (a bottle, a can, a banana, a towel) in the frame and keep it still for about a second.
-2. The screen turns the colour of the bin: yellow RECYCLE, green ORGANIC, blue GENERAL.
-3. Scan the QR code with your phone (same Wi-Fi as the laptop). The wallet opens and you get **+10 points**.
-4. Open the console to see the scan on the dashboard.
+1. Hold an item (a bottle, a can, a banana, a towel) in the frame and keep it still for a moment.
+2. The screen turns the colour of the bin: yellow RECYCLE, green ORGANIC, blue GENERAL. Hold up the next item straight away; it replaces the result.
+3. When you're done, scan the one QR code next to the instructions with your phone (same Wi-Fi as the laptop). The wallet opens and you get **+10 points per item** (up to 5 items per visit). A visit ends 45 s after the last item.
+4. If the AI isn't sure, it asks which bin and highlights the two likeliest ones.
+5. Open the console to see the scan on the dashboard.
 
 On the console, **Add sample data** fills the dashboard for a presentation. Sample rows are always labelled "sample" and can be removed.
 

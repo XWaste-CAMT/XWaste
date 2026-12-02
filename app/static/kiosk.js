@@ -17,7 +17,12 @@ const STR = {
   put: { en: 'Put it in the {c} bin', th: 'ทิ้งลงถัง{c}', zh: '请投入{c}垃圾桶', ko: '{c} 통에 버려 주세요' },
   this_bin: { en: 'THIS BIN', th: 'ถังนี้', zh: '这个桶', ko: '이 통' },
   points: { en: '+{n} points', th: '+{n} คะแนน', zh: '+{n} 积分', ko: '+{n} 포인트' },
-  scan_qr: { en: 'Scan with your phone camera. No app needed.', th: 'สแกนด้วยกล้องมือถือ ไม่ต้องลงแอป', zh: '用手机相机扫码，无需下载应用', ko: '휴대폰 카메라로 스캔하세요. 앱 필요 없음' },
+  visit_items: { en: '{n} items sorted', th: 'แยกขยะแล้ว {n} ชิ้น', zh: '已分类 {n} 件', ko: '{n}개 분리배출' },
+  visit_scan: { en: 'Done? Scan with your phone to collect. No app needed.', th: 'เสร็จแล้ว? สแกนด้วยมือถือเพื่อรับคะแนน ไม่ต้องลงแอป', zh: '完成了吗？用手机扫码领取积分，无需下载应用', ko: '다 하셨나요? 휴대폰으로 스캔해 포인트를 받으세요. 앱 필요 없음' },
+  visit_done: { en: 'Points collected!', th: 'รับคะแนนแล้ว!', zh: '积分已领取！', ko: '포인트를 받았어요!' },
+  this_visit: { en: 'This visit: {n} items · {p} points', th: 'ครั้งนี้: {n} ชิ้น · {p} คะแนน', zh: '本次：{n} 件 · {p} 积分', ko: '이번 방문: {n}개 · {p}포인트' },
+  qr_after: { en: 'One QR for all your items when you’re done', th: 'ทิ้งครบแล้วสแกน QR ครั้งเดียว', zh: '全部投完后扫一次二维码', ko: '다 버린 뒤 QR 한 번만 스캔하세요' },
+  cap: { en: 'Points limit reached for this visit', th: 'ครั้งนี้รับคะแนนครบแล้ว', zh: '本次积分已达上限', ko: '이번 방문 포인트 한도에 도달했어요' },
   sure: { en: '{n}% sure', th: 'มั่นใจ {n}%', zh: '把握 {n}%', ko: '확신도 {n}%' },
   learned: { en: 'Recognised from a taught example', th: 'จำได้จากตัวอย่างที่สอนไว้', zh: '根据已学习的样本识别', ko: '학습한 예시로 인식' },
   unsure_h: { en: 'Not sure. Which bin is it?', th: 'ไม่แน่ใจ ช่วยเลือกถังให้หน่อย', zh: '无法确定，属于哪个垃圾桶？', ko: '잘 모르겠어요. 어느 통인가요?' },
@@ -27,6 +32,7 @@ const STR = {
 };
 const HAND = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h6v5l3 4v15a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3V13l3-4z"/><path d="M18 19h12"/><path d="M12 30l6-2h12c2 0 3 2 2 3l-7 3"/><path d="M8 33l6 9h16l10-12c1-1.5-.5-3.5-2.5-2.5L30 32"/></svg>';
 
+let visit = null, visitEnd = null, visitPoll = null;   // the current visitor's items: one QR collects them all
 let camError = '', cfg, ai = null, stream = null, camStarting = false, lang = store.get('rs.lang', 'en'), state = 'loading';
 // States in which the camera keeps classifying. 'result' is included so the next item switches straight over.
 const SCANNING = new Set(['ready', 'detecting', 'result']);
@@ -72,7 +78,36 @@ function renderChrome() {
   $('#bins').innerHTML = Object.entries(cfg.bins).map(([k, b]) => `<div class="k-bin" data-bin="${k}" style="background:${b.color};color:${b.ink}">
       <div class="ic">${b.icons.map(i => icon(i)).join('')}</div><div><b>${esc(tr(b.name, lang))}</b><span>${esc(tr(b.hint, lang))}</span></div></div>`).join('');
   $('#where').textContent = `${cfg.settings.location} · ${cfg.settings.station_name}`;
-  renderCopy();
+  renderCopy(); renderVisit();
+}
+
+/* ---------- visit: one QR for all items ---------- */
+function renderVisit() {
+  const el = $('#visit');
+  if (!visit) { el.hidden = true; return; }
+  el.hidden = false; el.classList.toggle('claimed', visit.claimed);
+  el.innerHTML = visit.claimed
+    ? `<div class="ok">${icon('check', '', 3)}</div><div><b>${esc(t('visit_done'))}</b></div>`
+    : `<div class="qr">${qrSvg(`${cfg.lan_url}/claim/${visit.token}`, 'QR code to collect points')}</div>
+       <div><b>${esc(t('points', { n: visit.points }))}</b><span>${esc(t('visit_items', { n: visit.items }))}</span><small>${esc(t('visit_scan'))}</small></div>`;
+}
+function endVisit() { clearTimeout(visitEnd); clearInterval(visitPoll); visit = null; renderVisit(); }
+function trackVisit(v) {
+  if (!v) return;
+  const isNew = !visit || visit.token !== v.token;
+  visit = { ...v, claimed: false };
+  clearTimeout(visitEnd); visitEnd = setTimeout(endVisit, (cfg.visit_gap_seconds ?? 45) * 1000);   // same gap the server uses
+  if (isNew) {
+    clearInterval(visitPoll);
+    visitPoll = setInterval(async () => {   // notice when the phone has collected the points
+      if (!visit) return;
+      try {
+        const s = await api('/api/visits/' + encodeURIComponent(visit.token));
+        if (s.claimed && !visit.claimed) { visit.claimed = true; renderVisit(); clearTimeout(visitEnd); visitEnd = setTimeout(endVisit, 4000); }
+      } catch { /* try again next tick */ }
+    }, 2000);
+  }
+  renderVisit();
 }
 
 /* ---------- camera loop ---------- */
@@ -147,13 +182,13 @@ async function save(best, r, source, chosenBin, scanMs) {
   const review = !best || best.p < cfg.review_below;
   try {
     const res = await api('/api/scans', { method: 'POST', body: {
-      item, label: best?.label, confidence: best ? best.p : null, source, bin: chosenBin, scan_ms: scanMs,
+      item, label: best?.label, confidence: best ? best.p : null, source, bin: chosenBin, scan_ms: scanMs, visit: visit?.token,
       thumb: r && review ? ai.thumb(r.canvas) : undefined, embedding: r ? r.embedding : undefined } });
-    busy = false; showResult(item, best, res);
+    busy = false; trackVisit(res.visit); showResult(item, best, res);
   } catch (e) { toast('Could not save the scan: ' + e.message, true); busy = false; setState('ready'); }
 }
 function showResult(item, best, res) {
-  const b = cfg.bins[res.bin], keys = Object.keys(cfg.bins), url = `${cfg.lan_url}/claim/${res.token}`, n = res.points;
+  const b = cfg.bins[res.bin], keys = Object.keys(cfg.bins), n = res.points, v = res.visit;
   const el = $('#result');
   el.style.background = b.color; el.style.color = b.ink;
   const sure = best ? (best.taught ? t('learned') : t('sure', { n: Math.round(best.p * 100) })) : '';
@@ -170,13 +205,13 @@ function showResult(item, best, res) {
           <div class="r-second" lang="${other}">${esc(t2('put', other, { c: tr(b.colour_name, other) }))} · ${esc(tr(b.name, other))}</div>
         </div>
       </div>
-      <div class="r-qr"><b>${esc(t('points', { n }))}</b>${qrSvg(url, 'QR code to claim points')}<span>${esc(t('scan_qr'))}</span></div>
+      <div class="r-pts">${n ? `<b>${esc(t('points', { n }))}</b>` : `<b class="cap">${esc(t('cap'))}</b>`}
+        ${v ? `<span>${esc(t('this_visit', { n: v.items, p: v.points }))}</span><small>${esc(t('qr_after'))}</small>` : ''}</div>
     </div>
     <div class="r-slots">${keys.map(k => k === res.bin
       ? `<div class="r-target"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 2h6v10h5l-8 10-8-10h5z"/></svg><div style="background:${b.ink};color:${b.color}">${esc(t('this_bin'))}</div></div>`
       : `<div class="r-slot">${esc(tr(cfg.bins[k].name, lang))}</div>`).join('')}</div>
     <div class="r-bar"><i style="animation-duration:${cfg.result_seconds}s"></i></div>`;
-  el.querySelector('.r-qr').title = url;
   el.hidden = true; void el.offsetWidth; el.hidden = false; $('#unsure').hidden = true; setState('result');
   clearTimeout(timer); timer = setTimeout(backToReady, cfg.result_seconds * 1000);
 }
@@ -206,7 +241,7 @@ function backToReady() {
   clearTimeout(timer); $('#result').hidden = true; $('#unsure').hidden = true;
   busy = false; streak = { item: null, n: 0 }; lastBest = null; setState('ready');
 }
-$('#result').onclick = e => { if (!e.target.closest('.r-qr')) backToReady(); };
+$('#result').onclick = backToReady;
 
 /* photo path (staff menu) */
 $('#photoBtn').onclick = () => $('#photoIn').click();

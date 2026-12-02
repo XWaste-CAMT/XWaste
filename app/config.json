@@ -1,5 +1,8 @@
 {
   "points_per_scan": 10,
+  "_visit_note": "Points are collected once per visit: scans at a station less than visit_gap_seconds apart form one visit, and the kiosk shows one QR for the whole visit. Only the first max_point_items_per_visit items earn points, so waving the same bottle again does not farm points.",
+  "visit_gap_seconds": 45,
+  "max_point_items_per_visit": 5,
   "model": "Xenova/mobileclip_s0",
   "_thresholds_note": "Confidence is 0..1. Auto-scan needs auto_scan_threshold on auto_scan_frames frames in a row. Below manual_scan_min the kiosk asks the visitor. A taught example wins when its similarity is at least teach_similarity. loop_ms is the pause between camera frames. The camera keeps scanning while a result is on screen, so the next item switches straight over.",
   "auto_scan_threshold": 0.6,

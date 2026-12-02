@@ -9,7 +9,7 @@
     note: { en: 'Your points stay on this phone.', th: 'คะแนนจะถูกเก็บไว้ในโทรศัพท์เครื่องนี้', zh: '积分保存在此手机上。', ko: '포인트는 이 휴대폰에 저장됩니다.' },
     sample: { en: 'Sample partner shops.', th: 'ร้านค้าตัวอย่าง', zh: '示例合作商店。', ko: '예시 제휴 상점입니다.' },
     added: { en: '+{n} points', th: '+{n} คะแนน', zh: '+{n} 积分', ko: '+{n} 포인트' },
-    thanks: { en: '{item} sorted into {bin}. Thank you!', th: '{item} ทิ้งลงถัง{bin} ขอบคุณ!', zh: '{item} 已投入{bin}。谢谢！', ko: '{item}을(를) {bin}에 분리했어요. 감사합니다!' },
+    thanks: { en: '{n} items sorted. Thank you!', th: 'แยกขยะ {n} ชิ้น ขอบคุณ!', zh: '已分类 {n} 件，谢谢！', ko: '{n}개를 분리배출했어요. 감사합니다!' },
     used: { en: 'This code was already used.', th: 'โค้ดนี้ถูกใช้ไปแล้ว', zh: '此二维码已被使用。', ko: '이미 사용된 코드입니다.' },
     bad: { en: 'This code is not valid.', th: 'โค้ดไม่ถูกต้อง', zh: '二维码无效。', ko: '유효하지 않은 코드입니다.' },
     oops: { en: 'Could not add points', th: 'เพิ่มคะแนนไม่สำเร็จ', zh: '无法添加积分', ko: '포인트를 추가하지 못했어요' },
@@ -53,7 +53,7 @@
       ...wallet.redemptions.map(r => ({ ts: r.ts, text: `${cfg.shops.find(s => s.id === r.shop_id)?.name || r.shop_id} · ${r.code}`, d: `−${r.cost}` }))
     ].sort((a, b) => b.ts.localeCompare(a.ts));
     $('#hist').innerHTML = hist.length ? hist.map(h => `<li><span>${esc(h.text)}<br><small>${esc(h.ts.replace('T', ' ').slice(0, 16))}</small></span><b>${esc(h.d)}</b></li>`).join('') : `<li>${esc(t('empty'))}</li>`;
-    if (lastClaim) banner('ok', t('added', { n: lastClaim.added }), t('thanks', { item: iname(lastClaim.item), bin: tr(cfg.bins[lastClaim.bin]?.name, lang) }));
+    if (lastClaim) banner('ok', t('added', { n: lastClaim.added }), t('thanks', { n: lastClaim.items }));
   }
   function showReward(r) {
     const el = $('#reward');
