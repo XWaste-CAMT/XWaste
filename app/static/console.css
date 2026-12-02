@@ -36,6 +36,9 @@ a.kpi:hover{outline:2px solid var(--line)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .card{background:var(--card);border-radius:18px;padding:18px 20px}
 .span2{grid-column:span 2}
+.ins{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ins li{display:flex;gap:10px;align-items:baseline;font-size:15px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.ins li>i{flex:none;width:10px;height:10px;border-radius:5px;background:var(--mute);transform:translateY(1px)}
 @media(max-width:700px){.span2{grid-column:auto}}
 .bars{height:200px;display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid var(--line);margin-top:12px}
 .bars.short{height:140px}

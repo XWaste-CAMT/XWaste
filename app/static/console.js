@@ -76,7 +76,23 @@
       $('#dayAxis').innerHTML = d.by_day.filter((_, i) => i % step === 0).map(x => `<span>${x.date.slice(5).replace('-', '/')}</span>`).join('');
       $('#dayNote').textContent = `Scans per day, ${period.toLowerCase()}`;
     }
+    renderInsights(d);
     $('#stationCard').innerHTML = stationCard(d);
+  }
+  function renderInsights(d) {
+    const ins = d.insights, li = (html, color) => `<li><i style="${color ? `background:${color}` : ''}"></i><span>${html}</span></li>`, out = [];
+    for (const t of ins.top_by_location.sort((a, b) => b.total - a.total)) {
+      const bin = binOf(t.item);
+      out.push(li(`<b>${esc(t.location)}</b>: most common item is <b>${esc(iname(t.item))}</b>${chip(bin)} — ${t.n} of ${t.total} scans (${pct(t.n, t.total)})`, cfg.bins[bin]?.color));
+    }
+    if (d.total) {
+      out.push(li(`The AI was unsure on <b>${pct(ins.unsure, d.total)}</b> of scans (${ins.unsure} of ${d.total}): the visitor picked the bin or confidence was low.${ins.unsure ? ' <a href="#review">Review &amp; teach</a> these to improve it.' : ''}`, 'var(--warn)'));
+      out.push(li(ins.reviewed ? `Staff checked <b>${ins.reviewed}</b> scans and corrected <b>${d.corrections}</b> (${pct(d.corrections, ins.reviewed)}).` : 'No scans checked by staff yet.'));
+    }
+    const v = ins.visits;
+    out.push(li(v.n ? `<b>${v.n}</b> visits, <b>${v.avg_items.toFixed(1)}</b> items per visit on average; <b>${pct(v.claimed, v.n)}</b> collected their points. <span class="sub">Real visits only.</span>`
+      : 'No real visits yet. Visits are counted from real scans only (sample data has none).', 'var(--brand)'));
+    $('#insights').innerHTML = d.total || v.n ? out.join('') : '<li><span class="empty">No scans in this period yet.</span></li>';
   }
   $('#period').onclick = e => { const b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; document.querySelectorAll('#period button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadStats(); };
   $('#incSim').onchange = loadStats;

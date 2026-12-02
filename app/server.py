@@ -355,11 +355,24 @@ def stats(days, include_sim):
         n_examples = c.execute("SELECT COUNT(*) n FROM examples").fetchone()["n"]
         last = c.execute("SELECT ts FROM scans WHERE simulated=0 ORDER BY id DESC LIMIT 1").fetchone()
         redeemed = c.execute("SELECT COUNT(*) n FROM redemptions").fetchone()["n"]
+        # Insights for the dashboard (Track 1: what tourists throw away, where, and how well the station copes).
+        top = {}
+        for r in q(f"SELECT location l, {eff_item} item, COUNT(*) n FROM scans {where} GROUP BY l, item ORDER BY l, n DESC, item"):
+            top.setdefault(r["l"], {"location": r["l"], "item": r["item"], "n": r["n"]})
+        u = q(f"SELECT COALESCE(SUM(source='manual' OR confidence<{float(cfg['review_below'])}),0) unsure,"
+              f" COALESCE(SUM(reviewed=1),0) reviewed FROM scans {where}")[0]
+        vis = c.execute("SELECT COUNT(*) n, AVG(items) avg_items, COALESCE(SUM(claimed_by IS NOT NULL),0) claimed"
+                        " FROM visits WHERE substr(started,1,10)>=?", (start,)).fetchone()  # visits are real scans only
         # Time to bin: real camera scans only. Sample data never has timings, so this number is always measured.
         times = sorted(r["scan_ms"] for r in c.execute(
             "SELECT scan_ms FROM scans WHERE substr(ts,1,10)>=? AND simulated=0 AND source='camera' AND scan_ms IS NOT NULL", (start,)))
     return {
         "time_to_bin": {"median_ms": median(times), "n": len(times)},
+        "insights": {
+            "top_by_location": [{**t, "total": sum(by_loc.get(t["location"], {}).values())} for t in top.values()],
+            "unsure": u["unsure"], "reviewed": u["reviewed"],
+            "visits": {"n": vis["n"], "avg_items": vis["avg_items"], "claimed": vis["claimed"]},
+        },
         "days": days, "total": total, "by_bin": by_bin, "by_item": by_item, "by_location": by_loc,
         "by_hour": hours, "by_day": [{"date": d, **v} for d, v in dayrows.items()],
         "points_issued": p["issued"], "points_claimed": p["claimed"], "corrections": p["wrong"],
