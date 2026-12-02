@@ -66,8 +66,19 @@ def review_scan(sid, body, confirm=False):
             c.execute("UPDATE scans SET reviewed=1, thumb=NULL WHERE id=?", (sid,))
         else:
             item = body.get("item")
-            b = item_bin(cfg, item, body.get("bin"))
-            c.execute("UPDATE scans SET corrected_item=?, corrected_bin=?, reviewed=1, thumb=NULL WHERE id=?", (item, b, sid))
+            label = None
+            if item == "other":   # staff typed what it is: free-text name plus the bin it goes in
+                label = str(body.get("label") or "").strip()[:60]
+                b = body.get("bin")
+                if not label:
+                    raise ApiError(400, "type what the item is")
+                if b not in cfg["bins"]:
+                    raise ApiError(400, "pick the bin for this item")
+                if body.get("teach"):
+                    raise ApiError(400, "custom items can be saved but not taught yet")
+            else:
+                b = item_bin(cfg, item, body.get("bin"))
+            c.execute("UPDATE scans SET corrected_item=?, corrected_label=?, corrected_bin=?, reviewed=1, thumb=NULL WHERE id=?", (item, label, b, sid))
         ex = None
         if body.get("teach"):
             if not s["embedding"]:
@@ -90,7 +101,7 @@ def list_scans(qs):
     }.get(flt)
     if where is None:
         raise ApiError(400, "bad filter")
-    cols = "id,ts,location,item,label,bin,corrected_item,corrected_bin,confidence,source,simulated,reviewed," \
+    cols = "id,ts,location,item,label,bin,corrected_item,corrected_label,corrected_bin,confidence,source,simulated,reviewed," \
            "claimed_at IS NOT NULL AS claimed, embedding IS NOT NULL AS learnable" + (",thumb" if full else "")
     with db() as c:
         rows = c.execute(f"SELECT {cols} FROM scans WHERE {where} ORDER BY id DESC LIMIT ?", (limit,)).fetchall()

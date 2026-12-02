@@ -23,7 +23,8 @@ const html = () => `
 
 function badge(n) { setBadge('review', n); $('#fCount').textContent = n ? '· ' + n : ''; }
 
-let filter = 'review', rows = [], sel = null, pick = null;
+let filter = 'review', rows = [], sel = null, pick = null, otherName = '', otherBin = null;
+const OTHER = 'other';
 
 async function loadRows() {
   try {
@@ -41,7 +42,7 @@ function renderRows() {
   $('#rows').innerHTML = rows.map(r => {
     const item = r.corrected_item || r.item, bin = r.corrected_bin || r.bin;
     const conf = r.confidence == null ? null : Math.round(r.confidence * 100);
-    const what = r.item === 'unknown' && !r.corrected_item ? 'Not sure · visitor chose' : iname(item);
+    const what = r.corrected_item === OTHER ? (r.corrected_label || 'Other') : r.item === 'unknown' && !r.corrected_item ? 'Not sure · visitor chose' : iname(item);
     const th = r.thumb ? `<img class="thumb" src="${esc(r.thumb)}" alt="">` : `<div class="thumb">${icon(C.cfg.items[item]?.icon || 'unknown')}</div>`;
     return `<div class="srow ${sel && sel.id === r.id ? 'sel' : ''}">
       ${th}
@@ -58,26 +59,41 @@ function renderTeach() {
   }
   const conf = sel.confidence == null ? null : Math.round(sel.confidence * 100);
   const said = sel.item === 'unknown' ? 'The AI was not sure, so the visitor chose a bin.' : `The AI said <b>${esc(iname(sel.item))}</b> (${conf}% sure).`;
-  const b = pick ? C.cfg.bins[binOf(pick)] : null;
+  const isOther = pick === OTHER, b = pick ? C.cfg.bins[isOther ? otherBin : binOf(pick)] : null;
+  const ready = pick && (!isOther || (otherName.trim() && otherBin));
   el.innerHTML = `<h2>Teach the model</h2>
     ${sel.thumb ? `<img class="photo" src="${esc(sel.thumb)}" alt="Photo from the scan">` : `<div class="photo">${sel.simulated ? 'No photo (sample data)' : 'No photo kept'}</div>`}
     <div class="sub" style="color:var(--ink)">${said} <span style="color:var(--mute)">What is it really?</span></div>
     <div class="choices">${Object.entries(C.cfg.items).filter(([k]) => k !== 'unknown').map(([k, it]) =>
-      `<button data-k="${k}" aria-pressed="${pick === k}">${icon(it.icon)}<span>${esc(it.name.en)}</span></button>`).join('')}</div>
+      `<button data-k="${k}" aria-pressed="${pick === k}">${icon(it.icon)}<span>${esc(it.name.en)}</span></button>`).join('')}
+      <button data-k="${OTHER}" aria-pressed="${isOther}">${icon('unknown')}<span>Others</span></button></div>
+    ${isOther ? `<div class="other">
+      <label for="otherName">What is it?</label>
+      <input id="otherName" type="text" maxlength="60" placeholder="e.g. Coconut shell" value="${esc(otherName)}" autocomplete="off">
+      <label>Which bin does it go in?</label>
+      <div class="binpick">${Object.entries(C.cfg.bins).map(([k, bn]) => `<button data-b="${k}" aria-pressed="${otherBin === k}" style="background:${bn.tint};color:${bn.tint_ink}">${esc(bn.name.en)}</button>`).join('')}</div>
+    </div>` : ''}
     ${b ? `<div class="goes" style="background:${b.tint};color:${b.tint_ink}"><span>Goes in</span><b>${esc(b.name.en)} bin</b></div>` : ''}
     <div class="actions">
-      <button class="btn" id="saveTeach" ${pick && sel.learnable ? '' : 'disabled'}>Save and teach</button>
-      <button class="btn ghost" id="saveOnly" ${pick ? '' : 'disabled'}>Save only</button>
+      <button class="btn" id="saveTeach" ${ready && !isOther && sel.learnable ? '' : 'disabled'}>Save and teach</button>
+      <button class="btn ghost" id="saveOnly" ${ready ? '' : 'disabled'}>Save only</button>
     </div>
-    ${sel.item !== 'unknown' && !sel.reviewed ? `<button class="btn ghost" id="looksRight">The AI was right</button>` : ''}
+    ${sel.item !== 'unknown' && !sel.reviewed ? `<div class="right"><button class="btn ghost" id="looksRight">The AI was right</button></div>` : ''}
+    ${isOther ? '<p class="sub">Others is saved as a correction with your name for it. Teaching works for the listed items only.</p>' : ''}
     <p class="sub">${sel.learnable ? 'Teaching stores this photo’s AI fingerprint so the app recognises the same object next time. The photo itself is kept with the example, so don’t teach photos that show a person.' : 'This scan has no photo data, so it can be corrected but not taught.'}</p>
     <p class="sub">Privacy: photos are kept only for scans that need review, and are deleted once reviewed or after ${C.cfg.photo_retention_days ?? 7} days.</p>`;
   el.querySelector('.choices').onclick = e => { const x = e.target.closest('button[data-k]'); if (x) { pick = x.dataset.k; renderTeach(); } };
+  const on = el.querySelector('#otherName');
+  if (on) {
+    on.oninput = () => { otherName = on.value; const ok = otherName.trim() && otherBin; $('#saveOnly').disabled = !ok; };
+    el.querySelector('.binpick').onclick = e => { const x = e.target.closest('button[data-b]'); if (x) { otherBin = x.dataset.b; renderTeach(); } };
+    if (!otherName) on.focus();
+  }
   const send = async (teach) => {
     try {
-      const r = await api(`/api/scans/${sel.id}/correct`, { method: 'POST', body: { item: pick, teach } });
+      const r = await api(`/api/scans/${sel.id}/correct`, { method: 'POST', body: isOther ? { item: OTHER, label: otherName.trim(), bin: otherBin, teach } : { item: pick, teach } });
       toast(teach ? `Saved. The model learned this ${iname(r.item).toLowerCase()} (example #${r.example_id}).` : 'Correction saved.');
-      sel = null; pick = null; loadRows(); if (teach) loadExamples();
+      sel = null; pick = null; otherName = ''; otherBin = null; loadRows(); if (teach) loadExamples();
     } catch (e) { toast(e.message, true); }
   };
   $('#saveTeach').onclick = () => send(true);
@@ -104,7 +120,7 @@ function init() {
     b.disabled = true;
     try { await api('/api/examples/' + b.dataset.id, { method: 'DELETE' }); toast('Example removed.'); loadExamples(); } catch (err) { toast(err.message, true); b.disabled = false; }
   };
-  $('#rows').onclick = e => { const b = e.target.closest('button[data-id]'); if (!b) return; sel = rows.find(r => r.id === +b.dataset.id); pick = sel.corrected_item || (sel.item !== 'unknown' ? sel.item : null); renderRows(); renderTeach(); };
+  $('#rows').onclick = e => { const b = e.target.closest('button[data-id]'); if (!b) return; sel = rows.find(r => r.id === +b.dataset.id); pick = sel.corrected_item || (sel.item !== 'unknown' ? sel.item : null); otherName = sel.corrected_item === OTHER ? sel.corrected_label || '' : ''; otherBin = sel.corrected_item === OTHER ? sel.corrected_bin : null; renderRows(); renderTeach(); };
   $('#filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; sel = null; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadRows(); };
 }
 

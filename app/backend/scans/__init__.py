@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS examples (
 # lat/lng: where the mobile app took the photo (source='app')
 # scan_ms: item first seen by the camera -> result shown (camera scans only)
 # district: the Chiang Mai district (from app/districts.geojson) the row's point is in
-NEW_SCAN_COLUMNS = {"corrected_item": "TEXT", "reviewed": "INTEGER NOT NULL DEFAULT 0", "thumb": "TEXT", "embedding": "TEXT",
+NEW_SCAN_COLUMNS = {"corrected_item": "TEXT", "corrected_label": "TEXT", "reviewed": "INTEGER NOT NULL DEFAULT 0", "thumb": "TEXT", "embedding": "TEXT",
                     "scan_ms": "INTEGER", "visit_id": "INTEGER",
                     "lat": "REAL", "lng": "REAL", "district": "TEXT"}
 
