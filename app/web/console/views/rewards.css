@@ -1,6 +1,0 @@
-/* Rewards: wallet QR and partner shops. */
-.walletqr{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:10px}
-.walletqr #walletQr{width:160px}
-.walletqr b{overflow-wrap:anywhere}
-.shop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line2)}
-.shop span{color:var(--mute);font-size:14px}

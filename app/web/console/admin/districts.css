@@ -1,9 +1,9 @@
-/* Districts of Chiang Mai: the map, its legend and the sortable table. */
+/* Districts tab: the Chiang Mai map, its legend, zone labels and the sortable table. */
 .dist{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
 @media(max-width:1500px){.dist{grid-template-columns:minmax(0,1fr)}}
 .mapwrap{display:flex;flex-direction:column;gap:8px}
-#distMap{height:440px;border-radius:14px;background:#DDE2DC;overflow:hidden;z-index:0}
-#distMap.nomap{display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
+#dMap{height:520px;border-radius:14px;background:#DDE2DC;overflow:hidden;z-index:0}
+#dMap.nomap{display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
 .mlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--soft);align-items:center}
 .mlegend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px}
 .mlegend .lt{font-weight:700;color:var(--ink)}
@@ -19,3 +19,7 @@
 .dtable tbody tr{cursor:pointer}
 .dtable tbody tr:hover{background:#F6F7F4}
 .dtable tbody tr.hl{background:#E3F1E8;box-shadow:inset 4px 0 0 var(--brand)}
+.zlabel{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-weight:700;font-size:12px;padding:1px 6px;border-radius:6px}
+.zlabel::before{display:none}
+.showall{display:flex;gap:8px;align-items:center;margin-top:8px}
+#dMap.far .zlabel{display:none}

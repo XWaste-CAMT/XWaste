@@ -14,11 +14,11 @@ def dashboard(days, sim):
     since = (datetime.now() - timedelta(days=days)).isoformat(timespec="seconds")
     simw = "" if sim else " AND simulated=0"
     rows = {d["name"]: {"name": d["name"], "name_th": d["name_th"], "items": 0, "by_bin": {b: 0 for b in cfg["bins"]},
-                        "checks": 0, "correct": 0, "correct_pct": None, "co2_kg": 0.0, "reports_open": 0,
+                        "checks": 0, "correct": 0, "correct_pct": None, "co2_kg": 0.0, "weight_kg": 0.0, "diverted_pct": None, "reports_open": 0,
                         "reports_total": 0, "wrong_bin_reports": 0, "blocked_bins": 0} for d in all_districts()}
     with db() as c:
-        scans = c.execute(f"SELECT district, bin, COUNT(*) n, SUM(simulated) s FROM scans WHERE source='app' AND ts>=?{simw} "
-                          "GROUP BY district, bin", (since,)).fetchall()
+        scans = c.execute(f"SELECT district, COALESCE(corrected_bin,bin) bin, COALESCE(corrected_item,item) item, COUNT(*) n, SUM(simulated) s "
+                          f"FROM scans WHERE source='app' AND ts>=?{simw} GROUP BY district, 2, 3", (since,)).fetchall()
         checks = c.execute(f"SELECT district, COUNT(*) n, COALESCE(SUM(correct),0) ok, "
                            f"COALESCE(SUM(CASE WHEN correct=1 THEN co2_g ELSE 0 END),0) co2, COALESCE(SUM(simulated),0) s "
                            f"FROM bin_checks WHERE ts>=?{simw} GROUP BY district", (since,)).fetchall()
@@ -34,6 +34,7 @@ def dashboard(days, sim):
         row = rows.get(r["district"])
         if row:
             row["items"] += r["n"]
+            row["weight_kg"] += r["n"] * float(cfg["items"].get(r["item"], {}).get("weight_g", 0)) / 1000
             if r["bin"] in row["by_bin"]:
                 row["by_bin"][r["bin"]] += r["n"]
     n_checks = n_ok = 0
@@ -63,6 +64,9 @@ def dashboard(days, sim):
             rows[d]["blocked_bins"] += 1
     for row in rows.values():
         row["co2_kg"] = round(row["co2_kg"], 3)
+        row["weight_kg"] = round(row["weight_kg"], 1)
+        if row["items"]:
+            row["diverted_pct"] = round((row["by_bin"].get("recycle", 0) + row["by_bin"].get("organic", 0)) / row["items"] * 100)
         if row["checks"]:
             row["correct_pct"] = round(row["correct"] / row["checks"] * 100)
     alerts = []

@@ -4,7 +4,7 @@ from .demo import add_demo_data, remove_demo_data
 
 
 def _add(req):
-    return add_demo_data(district_n=req.body().get("district_n"))
+    return add_demo_data()
 
 
 ROUTES = [

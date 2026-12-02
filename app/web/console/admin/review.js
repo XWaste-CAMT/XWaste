@@ -1,17 +1,36 @@
-/* Review & teach view: list of scans (unsure / all / corrected) and the panel to correct one and teach the model. */
+/* AI review tab: scans the AI was unsure about (unsure / all / corrected), the panel to correct one and teach the
+   model, and the gallery of taught examples. Data: /api/scans, /api/examples. */
 import './review.css';
+import './review-examples.css';
 import { api, esc, time } from '../../shared/api.js';
 import { icon } from '../../shared/icons.js';
-import { $, C, toast, binOf, iname, chip, badge } from '../state.js';
+import { $, C, toast, binOf, iname, chip, setBadge } from '../state.js';
+
+const html = () => `
+  <div class="head"><div><h1>AI review</h1><p class="sub">Check unsure scans. Correct one and the AI learns that object.</p></div></div>
+  <div class="split">
+    <div class="list-col">
+      <div class="chips" role="group" aria-label="Filter" id="filters">
+        <button data-f="review" aria-pressed="true">Needs review <span id="fCount"></span></button>
+        <button data-f="all" aria-pressed="false">All scans</button>
+        <button data-f="corrected" aria-pressed="false">Corrected</button>
+      </div>
+      <div class="table" id="rows"></div>
+    </div>
+    <aside class="card teach" id="teach" aria-label="Teach the model"></aside>
+  </div>
+  <section class="card"><h2>Taught examples</h2><p class="sub">Objects staff confirmed. The mobile app matches new photos against these first.</p><div class="gallery" id="examples"></div></section>`;
+
+function badge(n) { setBadge('review', n); $('#fCount').textContent = n ? '· ' + n : ''; }
 
 let filter = 'review', rows = [], sel = null, pick = null;
 
-export async function loadRows() {
+async function loadRows() {
   try {
     rows = await api(`/api/scans?filter=${filter}&limit=60&full=1`);
     if (sel && !rows.find(r => r.id === sel.id)) sel = null;
     renderRows(); renderTeach();
-    api('/api/stats?days=1').then(d => badge(d.needs_review)).catch(() => {});
+    api('/api/insights?days=1').then(d => badge(d.needs_review)).catch(() => {});
   } catch (e) { $('#rows').innerHTML = `<p class="empty bad" style="padding:16px">${esc(e.message)}</p>`; }
 }
 function renderRows() {
@@ -58,7 +77,7 @@ function renderTeach() {
     try {
       const r = await api(`/api/scans/${sel.id}/correct`, { method: 'POST', body: { item: pick, teach } });
       toast(teach ? `Saved. The model learned this ${iname(r.item).toLowerCase()} (example #${r.example_id}).` : 'Correction saved.');
-      sel = null; pick = null; loadRows();
+      sel = null; pick = null; loadRows(); if (teach) loadExamples();
     } catch (e) { toast(e.message, true); }
   };
   $('#saveTeach').onclick = () => send(true);
@@ -67,9 +86,26 @@ function renderTeach() {
   if (lr) lr.onclick = async () => { try { await api(`/api/scans/${sel.id}/confirm`, { method: 'POST', body: {} }); toast('Marked as correct.'); sel = null; loadRows(); } catch (e) { toast(e.message, true); } };
 }
 /** Called by the 8 s refresh: reload the list unless staff are in the middle of correcting a scan. */
-export const refreshRows = () => { if (!sel) loadRows(); };
+const refreshRows = () => { if (!sel) loadRows(); };
 
-export function initReview() {
+async function loadExamples() {
+  try {
+    const ex = await api('/api/examples?meta=1');
+    $('#examples').innerHTML = ex.length ? ex.map(e => `<div class="ex">${e.thumb ? `<img src="${esc(e.thumb)}" alt="">` : '<img alt="">'}<div><span><b>${esc(iname(e.item))}</b><br><small style="color:var(--mute)">${esc(e.ts.slice(0, 16).replace('T', ' '))}</small></span><button data-id="${e.id}" aria-label="Remove example">${icon('trash')}</button></div></div>`).join('')
+      : '<p class="empty">Nothing taught yet. Correct a scan above with <b>Save and teach</b>.</p>';
+  } catch (e) { if (e.status !== 401) $('#examples').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+
+function show() { loadRows(); loadExamples(); }
+
+function init() {
+  $('#examples').onclick = async e => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    b.disabled = true;
+    try { await api('/api/examples/' + b.dataset.id, { method: 'DELETE' }); toast('Example removed.'); loadExamples(); } catch (err) { toast(err.message, true); b.disabled = false; }
+  };
   $('#rows').onclick = e => { const b = e.target.closest('button[data-id]'); if (!b) return; sel = rows.find(r => r.id === +b.dataset.id); pick = sel.corrected_item || (sel.item !== 'unknown' ? sel.item : null); renderRows(); renderTeach(); };
   $('#filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; sel = null; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadRows(); };
 }
+
+export default { id: 'review', label: 'AI review', badge: true, html, init, show, refresh: { ms: 8000, run: refreshRows } };
