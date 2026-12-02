@@ -14,9 +14,9 @@ const CITY = 'Mueang Chiang Mai';
 // The city and the districts around it: the map may pan over these, and they are drawn in full colour.
 const NEAR = [CITY, 'Mae Rim', 'Hang Dong', 'San Sai', 'San Kamphaeng', 'Saraphi', 'Doi Saket', 'San Pa Tong', 'Mae On', 'Samoeng'];
 const METRICS = {
-  items: { label: 'Items sorted', get: d => d.items },
-  reports: { label: 'Open reports', get: d => d.reports_open },
-  wrong: { label: 'Wrong-bin %', get: d => d.correct_pct == null ? null : 100 - d.correct_pct }
+  items: { label: 'Items sorted', short: 'Items', get: d => d.items },
+  reports: { label: 'Open reports', short: 'Reports', get: d => d.reports_open },
+  wrong: { label: 'Wrong-bin %', short: 'Wrong bin', get: d => d.correct_pct == null ? null : 100 - d.correct_pct }
 };
 let metric = 'items', hl = null, sortKey = 'items', sortDir = -1, showAll = false;
 let map = null, layer = null, zoneLayer = null, byName = {}, home = null;
@@ -31,7 +31,7 @@ const html = () => `
   </div>
   <section class="card">
     <div class="head">
-      <div class="seg" role="group" aria-label="Map colour" id="dMetric">${Object.entries(METRICS).map(([k, m]) => `<button data-m="${k}" aria-pressed="${k === metric}">${m.label}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Map colour" id="dMetric">${Object.entries(METRICS).map(([k, m]) => `<button data-m="${k}" aria-pressed="${k === metric}" aria-label="${m.label}"><span class="l-long">${m.label}</span><span class="l-short" aria-hidden="true">${m.short}</span></button>`).join('')}</div>
       <button type="button" class="btn ghost" id="dHome">Zoom to Chiang Mai</button>
     </div>
     <div class="dist">
@@ -68,6 +68,10 @@ function ensureMap() {
   const labels = () => box.classList.toggle('far', map.getZoom() < 12.5);   // zone names only once they no longer overlap
   map.on('zoomend', labels);
   L.control.attribution({ position: 'bottomright', prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(map);
+  // Key for the dashed circles. Display-only: pointer events pass through to the map.
+  const key = L.control({ position: 'topright' });
+  key.onAdd = () => { const el = L.DomUtil.create('div', 'zkey'); el.innerHTML = '<i class="zkey-sw"></i>Tourist zone'; return el; };
+  key.addTo(map);
   let warned = false;
   L.tileLayer(TILES, { maxZoom: 18, attribution: ATTRIBUTION + (C.geo.attribution ? ' · ' + esc(C.geo.attribution) : ''), opacity: .85 })
     .on('tileerror', () => { if (!warned) { warned = true; $('#dNote').textContent = 'Map tiles could not load (offline?). District colours still work.'; } }).addTo(map);

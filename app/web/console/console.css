@@ -27,6 +27,16 @@ h2{margin:0 0 4px;font-size:19px;line-height:1.25}
 .seg{display:flex;background:#E6E9E3;border-radius:12px;padding:4px;gap:4px}
 .seg button{height:38px;padding:0 14px;border-radius:9px;border:0;background:transparent;font-weight:600;color:var(--soft)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700}
+/* Phones: one row of equal, 44px-tall segments with a thin divider between them ;
+   metric buttons use their short label so all three fit without wrapping. */
+.l-short{display:none}
+@media(max-width:600px){
+  .seg{gap:0;width:100%}
+  .seg button{flex:1 1 0;height:44px;padding:0 6px;white-space:nowrap;position:relative}
+  .seg button+button::before{content:"";position:absolute;left:-.5px;top:10px;bottom:10px;width:1px;background:#B4BBB3}
+  .seg button[aria-pressed=true]{z-index:1}
+  #dMetric .l-long{display:none}#dMetric .l-short{display:inline}
+}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
 .kpi{background:var(--card);border-radius:18px;padding:16px 18px;text-decoration:none;color:inherit;display:block}
 .kpi span{font-size:14px;color:var(--mute);font-weight:600}
@@ -70,3 +80,26 @@ a.kpi:hover{outline:2px solid var(--line)}
 .link-btn{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer}
 .link-btn[hidden]{display:none}
 .mute{color:var(--mute)}
+/* Phone and narrow tablet: the sidebar becomes a sticky top bar (brand + actions, then a scrollable row of tabs)
+   instead of wrapping into a 250px block above the page. */
+@media(max-width:800px){
+  .side{position:sticky;top:0;z-index:20;flex:1 1 100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-areas:"brand out who" "tabs tabs tabs";align-items:center;gap:10px 12px;padding:10px 14px 10px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+  .brand{grid-area:brand;padding:0 2px;font-size:17px;white-space:nowrap}.brand svg{width:26px}
+  .tabs{grid-area:tabs;flex-direction:row;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .side .tabs a{flex:none;height:40px;padding:0 14px;border-radius:20px;background:#1C2220;white-space:nowrap}
+  .side .tabs a[aria-current=page]{background:#F5F7F4;color:var(--dark)}
+  .side .out{grid-area:out;margin:0;height:36px;padding:0 10px;font-size:14px;border-radius:10px;white-space:nowrap}
+  .who{grid-area:who;margin:0;font-size:14px;flex-wrap:nowrap;white-space:nowrap}
+  .main{flex-basis:100%;padding-top:20px}
+}
+@media(max-width:480px){
+  .who #who{display:none}           /* name is in the button's tooltip; keeps the top bar on one line */
+  .out-long{display:none}
+}
+@media(min-width:481px){.out-short{display:none}}
+/* Districts map key: the dashed swatch matches the tourist-zone circles (dashed #121514 outline, no fill). */
+.zkey{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.9);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;color:var(--ink);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.zkey-sw{width:16px;height:16px;border-radius:50%;border:1.5px dashed #121514;flex:none}

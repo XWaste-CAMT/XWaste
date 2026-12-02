@@ -13,7 +13,7 @@ export function initAuth({ onSignedOut, onSignedIn }) {
   }
   function startConsole(user) {
     signedIn = true; $('#signin').hidden = true;
-    $('#who').textContent = user; $('#signOut').hidden = false;
+    $('#who').textContent = user; $('#signOut').hidden = false; $('#signOut').title = 'Signed in as ' + user;
     api('/api/reports?status=open&limit=500').then(r => setBadge('reports', r.length)).catch(() => {});
     onSignedIn();
   }

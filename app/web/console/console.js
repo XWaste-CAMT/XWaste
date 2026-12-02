@@ -33,10 +33,20 @@ function route() {
   current = tab;
   TABS.forEach(t => { $('#v-' + t.id).hidden = t !== tab; });
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.v === tab.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  requestAnimationFrame(centerTab);
   clearInterval(timer);
   tab.show();
   const r = tab.refresh === undefined ? { ms: 8000, run: tab.show } : tab.refresh;
   if (r) timer = setInterval(r.run, r.ms);
+}
+
+/** On phones the tabs are a horizontal strip with faded edges: centre the open tab so it is never cut off.
+    On desktop the strip does not scroll, so this does nothing. */
+function centerTab() {
+  const strip = $('#tabs'), a = strip.querySelector('a[aria-current]');
+  if (!a || strip.scrollWidth <= strip.clientWidth) return;
+  const s = strip.getBoundingClientRect(), r = a.getBoundingClientRect();
+  strip.scrollTo({ left: strip.scrollLeft + r.left - s.left - (s.width - r.width) / 2, behavior: 'smooth' });
 }
 
 /** The period switch can sit in several tabs' headers: keep every copy in step and redraw the open tab. */
