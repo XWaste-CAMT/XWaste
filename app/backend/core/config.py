@@ -47,6 +47,6 @@ def lan_ip():
 
 
 class ApiError(Exception):
-    def __init__(self, status, msg):
+    def __init__(self, status, msg, **extra):
         super().__init__(msg)
-        self.status, self.msg = status, msg
+        self.status, self.msg, self.extra = status, msg, extra   # extra: more JSON fields for the reply (e.g. the bin in a 409)

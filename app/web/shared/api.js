@@ -10,7 +10,7 @@ export async function api(path, opts = {}) {
   });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && authHandler) authHandler();
-  if (!r.ok) { const e = new Error(data.error || r.statusText); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(data.error || r.statusText); e.status = r.status; e.data = data; throw e; }
   return data;
 }
 export const store = {

@@ -154,7 +154,7 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 self.send_json(out)
         except ApiError as e:
-            self.send_json({"error": e.msg}, e.status)
+            self.send_json({"error": e.msg, **e.extra}, e.status)
         except (ValueError, TypeError) as e:
             self.send_json({"error": f"bad request: {e}"}, 400)
         except Exception:  # anything unexpected: answer 500 instead of dropping the connection, and log it

@@ -1,4 +1,6 @@
-"""Bin locations: list nearest first (with open problems), add and edit. Bins come from OpenStreetMap or from staff."""
+"""Bin locations: list nearest first (with open problems), add and edit. Bins come from OpenStreetMap, staff, or visitors."""
+import time
+
 from ..core.config import ApiError, load_config, now
 from ..core.db import db
 from ..core.geo import clean_point, distance_m
@@ -93,3 +95,36 @@ def update_bin(bid, body):
         r = c.execute("SELECT * FROM bins WHERE id=?", (bid,)).fetchone()
         issues = open_issues_by_bin(c).get(bid, [])
     return row_out(r, issues)
+
+
+_suggest_log = {}   # ip -> times (time.time()) of recent bin suggestions, in memory like the sign-in attempts in staff/auth.py
+HOUR = 3600
+OUTSIDE = "outside Chiang Mai"
+
+
+def suggest_bin(ip, body):
+    """POST /api/bins/suggest (public): a visitor adds a bin they found. Saved as source 'user', active at once.
+    Checks, in order: inside the Chiang Mai box, valid types, no active bin within duplicate_radius_m (409 with that bin),
+    and at most max_suggestions_per_hour per IP address."""
+    cfg = load_config()
+    lim = cfg["user_bins"]
+    lat, lng = clean_point(body.get("lat"), body.get("lng"), required=True)
+    south, west, north, east = cfg["osm_import_bbox"]
+    if not (south <= lat <= north and west <= lng <= east):
+        raise ApiError(400, OUTSIDE)
+    types = clean_types(cfg, body.get("types"))
+    name = str(body.get("name") or "").strip()[:80] or "Bin added by a user"
+    with db() as c:
+        for r in c.execute("SELECT * FROM bins WHERE active=1"):
+            if distance_m(lat, lng, r["lat"], r["lng"]) <= lim["duplicate_radius_m"]:
+                raise ApiError(409, "a bin is already here", bin=row_out(r, open_issues_by_bin(c).get(r["id"], [])))
+        recent = [t for t in _suggest_log.get(ip, []) if t > time.time() - HOUR]
+        _suggest_log[ip] = recent
+        if len(recent) >= lim["max_suggestions_per_hour"]:
+            raise ApiError(429, "too many bins added, try again later")
+        cur = c.execute("INSERT INTO bins(name,lat,lng,types,source,note,active,created,updated) VALUES(?,?,?,?,?,NULL,1,?,?)",
+                        (name, lat, lng, types, "user", now(), now()))
+        r = c.execute("SELECT * FROM bins WHERE id=?", (cur.lastrowid,)).fetchone()
+    recent.append(time.time())
+    return row_out(r, [])
+

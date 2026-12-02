@@ -53,14 +53,14 @@ Today the competition is running (day 1 = 2 Dec 2026). Anything still missing fo
 ## Design decisions (already agreed — don't change without asking)
 - **100% mobile app, no hardware.** No LEDs, no Raspberry Pi, no camera station, no moving parts. Ordinary bins only.
 - **Capture, not real-time.** Scanning is one photo per item.
-- **Three bin types:** RECYCLE (yellow: bottles, cans), ORGANIC (green: food, peels), GENERAL (blue: everything else). Colors follow Thai bin conventions. A bin location on the map lists which types it accepts.
+- **Four bin types:** RECYCLE (yellow: bottles, cans), ORGANIC (green: food, peels), GENERAL (blue: everything else), HAZARDOUS (red: batteries, light bulbs and tubes, aerosol and spray cans, household chemicals). This follows the Thai four-colour scheme (green organic, yellow recyclable, blue general, red hazardous). Colors follow Thai bin conventions. A bin location on the map lists which types it accepts.
 - **Language-free UI:** icons and colors first, text second. Support at least TH / EN / CN / KR.
 - **Prototype = web app in a phone viewport** (mobile-first layout, touch-sized controls, works on a real phone via the local network).
 - Every scan and every report is logged (material, confidence, location, time) for a dashboard.
 - Rewards (QR/points/partner shops) are an optional stretch. Don't build them before the three core flows work.
 
 ## What the prototype must show (MVP)
-1. Photo capture (camera or gallery) → classify into one of the 3 bins with a confidence score.
+1. Photo capture (camera or gallery) → classify into one of the 4 bins with a confidence score.
 2. A full-screen result (bin color, icon, item name, "Find nearest bin" button).
 3. A map with bin locations (seed data for the demo area), the user's position, the nearest matching bin and a route/directions link.
 4. A report form for a bin problem (type, optional photo and note, auto location), saved to the database.
@@ -73,7 +73,7 @@ Demo flow to aim for: photograph a bottle → "PLASTIC BOTTLE 96% → RECYCLE BI
 - **App (prototype):** Vite web app, mobile-first, shown in a phone-sized viewport; PWA-ready.
 - **Vision:** reuse the v1 in-browser MobileCLIP-S0 first (offline, prompt-based, in `app/config.json`). If accuracy needs it, fine-tune YOLO/a classifier on trash datasets and serve it from the backend. One still image per scan makes a heavier model affordable.
 - **Map (agreed 2026-12-02, changed same day):** Leaflet with OpenStreetMap tiles. **No Google Maps API, no API keys, no billing** (the team does not want to risk charges). The "Directions" button is only a link to Google Maps. Show the OSM attribution on the map. A walking route is not drawn (it would need a routing service); the map shows a straight line and a straight-line estimate.
-- **Bin locations:** real data only: imported from OpenStreetMap (`app/tools/import_osm_bins.py`) and added/edited by staff in the console. No made-up bins.
+- **Bin locations:** real bins come from OpenStreetMap (`app/tools/import_osm_bins.py`) or are added/edited by staff in the console. Visitors can add bins they find on the map; these are labelled "Added by a user" and are unverified. Demo bins are labelled "Sample".
 - **Classification (agreed):** in-browser MobileCLIP-S0 on the captured photo, no cloud fallback. **Storage (agreed):** SQLite via the Python server.
 - **Backend/DB:** the existing Python server + SQLite, with new tables for bins and reports. Move to FastAPI/Postgres only if needed.
 - **Dashboard:** web app with charts (Chart.js / Recharts); the v1 console is the starting point.
@@ -107,7 +107,7 @@ Demo flow to aim for: photograph a bottle → "PLASTIC BOTTLE 96% → RECYCLE BI
 ## Working notes for Claude
 - Work on the `v2` branch. Don't change v1 behaviour on `main` / `v1`.
 - Prioritise a working end-to-end demo (scan → map → report) over model accuracy. Get the existing model running on photos first, then improve.
-- Map detailed classes (bottle, can, cup, bag, peel, food…) to the 3 bins in one config file so it's easy to change.
+- Map detailed classes (bottle, can, cup, bag, peel, food…) to the 4 bins in one config file so it's easy to change.
 - Any data shown on the dashboard or map before real use (bins, scans, reports) must be labelled "simulated" / "sample".
 - Design mobile-first; test in a phone-sized viewport.
 - The team communicates in Thai and English; code and comments in English.
