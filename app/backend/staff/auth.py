@@ -17,6 +17,11 @@ from http.cookies import SimpleCookie
 from ..core.config import ApiError, now
 from ..core.db import db
 
+# DEMO_SKIP_LOGIN: on by default for the judges' demo, every request counts as signed in as DEMO_USER (no login screen,
+# every staff route open). Restore real sign-in with DEMO_SKIP_LOGIN=0 python3 app/server.py. Never leave this on in production.
+DEMO_SKIP_LOGIN = os.environ.get("DEMO_SKIP_LOGIN", "1") != "0"
+DEMO_USER = "demo (admin)"
+
 COOKIE = "rs_staff"
 SESSION_HOURS = 12
 MAX_FAILS = 8            # failed sign-ins from one address ...
@@ -133,6 +138,8 @@ def _token_from_cookie(cookie_header):
 
 def current_staff(cookie_header):
     """The signed-in username for this request's cookie, or None."""
+    if DEMO_SKIP_LOGIN:
+        return DEMO_USER
     token = _token_from_cookie(cookie_header)
     if not token:
         return None

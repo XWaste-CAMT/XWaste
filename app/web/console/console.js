@@ -1,43 +1,68 @@
-/* Staff console: boot, sign-in and routing between the views in views/. Shared state and helpers: state.js.
-   Views: overview (+ dashboard, districts), alerts, review, bins ("field"), ai ("station"), rewards. */
+/* Staff console shell: builds the nav and one <section> per admin tab, signs staff in, and routes between tabs.
+   Each tab is one module in admin/ that owns its markup, rendering and logic (see admin/README.md). To add a tab, write
+   admin/<name>.js and add it to TABS. A tab module exports default { id, label, badge?, html(), init(), show(), refresh? }:
+     html()     the tab's markup (inside <section id="v-<id>">), built once after /api/config has loaded
+     init()     wire up events, once, after the markup is in the page
+     show()     load and draw; called when the tab opens and when the period or sample-data switch changes
+     refresh    optional { ms, run }: called every ms while the tab is open (default: show every 8 s) */
 import { api } from '../shared/api.js';
 import { icon } from '../shared/icons.js';
 import { $, C } from './state.js';
-import { loadStats, initOverview } from './views/overview.js';
-import { loadDash } from './views/dashboard.js';
-import { initDistricts } from './views/districts.js';
-import { initAlerts } from './views/alerts.js';
-import { loadRows, refreshRows, initReview } from './views/review.js';
-import { loadField, loadReports, renderBinTypes, initBins } from './views/bins.js';
-import { loadStation, initAi } from './views/ai.js';
-import { loadRewards } from './views/rewards.js';
 import { isSignedIn, initAuth } from './views/auth.js';
+import overview from './admin/overview.js';
+import districts from './admin/districts.js';
+import reports from './admin/reports.js';
+import bins from './admin/bins.js';
+import review from './admin/review.js';
 
-const VIEWS = ['overview', 'alerts', 'review', 'field', 'station', 'rewards'];
-let refresh = null;
+const TABS = [overview, districts, reports, bins, review];
+const ALIASES = { alerts: 'reports', field: 'bins', station: 'review' };   // old links from before the tab rework
+let timer = null, current = null;
 
-/* ---------- routing ---------- */
+function build() {
+  $('#tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-v="${t.id}">${t.label}${t.badge ? ` <span class="badge" id="badge-${t.id}" hidden></span>` : ''}</a>`).join('');
+  $('#main').innerHTML = TABS.map(t => `<section id="v-${t.id}" class="view" hidden>${t.html()}</section>`).join('');
+  TABS.forEach(t => t.init?.());
+}
+
 function route() {
   if (!isSignedIn()) return;
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
-  VIEWS.forEach(x => $('#v-' + x).hidden = x !== v);
-  document.querySelectorAll('.side a[data-v]').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  clearInterval(refresh);
-  if (v === 'overview') { loadStats(); loadDash(); refresh = setInterval(() => { loadStats(); loadDash(); }, 5000); }
-  if (v === 'alerts') { loadDash(); refresh = setInterval(loadDash, 8000); }
-  if (v === 'review') { loadRows(); refresh = setInterval(refreshRows, 8000); }
-  if (v === 'field') { loadField(); refresh = setInterval(loadReports, 8000); }
-  if (v === 'station') loadStation();
-  if (v === 'rewards') loadRewards();
+  let id = location.hash.slice(1);
+  id = ALIASES[id] || id;
+  const tab = TABS.find(t => t.id === id) || TABS[0];
+  current = tab;
+  TABS.forEach(t => { $('#v-' + t.id).hidden = t !== tab; });
+  document.querySelectorAll('#tabs a').forEach(a => a.dataset.v === tab.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  requestAnimationFrame(centerTab);
+  clearInterval(timer);
+  tab.show();
+  const r = tab.refresh === undefined ? { ms: 8000, run: tab.show } : tab.refresh;
+  if (r) timer = setInterval(r.run, r.ms);
 }
-addEventListener('hashchange', route);
 
-initOverview(); initDistricts(); initAlerts(); initReview(); initBins(); initAi();
+/** On phones the tabs are a horizontal strip with faded edges: centre the open tab so it is never cut off.
+    On desktop the strip does not scroll, so this does nothing. */
+function centerTab() {
+  const strip = $('#tabs'), a = strip.querySelector('a[aria-current]');
+  if (!a || strip.scrollWidth <= strip.clientWidth) return;
+  const s = strip.getBoundingClientRect(), r = a.getBoundingClientRect();
+  strip.scrollTo({ left: strip.scrollLeft + r.left - s.left - (s.width - r.width) / 2, behavior: 'smooth' });
+}
+
+/** The period switch can sit in several tabs' headers: keep every copy in step and redraw the open tab. */
+function onPeriod(e) {
+  const b = e.target.closest('.period button'); if (!b) return;
+  C.days = +b.dataset.d;
+  document.querySelectorAll('.period button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.d === C.days));
+  current?.show();
+}
 
 (async () => {
   $('#logo').innerHTML = icon('logo', '', 2.2); $('#extIcon2').innerHTML = icon('external');
   try { C.cfg = await api('/api/config'); } catch { document.body.innerHTML = '<p style="padding:40px">Cannot reach the server. Start it with python3 app/server.py</p>'; return; }
-  renderBinTypes();
-  const checkSession = initAuth({ onSignedOut: () => clearInterval(refresh), onSignedIn: route });
+  build();
+  document.addEventListener('click', onPeriod);
+  addEventListener('hashchange', route);
+  const checkSession = initAuth({ onSignedOut: () => clearInterval(timer), onSignedIn: route });
   await checkSession();
 })();

@@ -1,7 +1,7 @@
 /* Staff sign-in and sign-out. console.js passes two callbacks: what to do when the session ends (stop refreshing)
    and when it starts (draw the current view). */
 import { api, setAuthHandler } from '../../shared/api.js';
-import { $, toast, repBadge } from '../state.js';
+import { $, toast, setBadge } from '../state.js';
 
 let signedIn = false;
 export const isSignedIn = () => signedIn;
@@ -13,8 +13,8 @@ export function initAuth({ onSignedOut, onSignedIn }) {
   }
   function startConsole(user) {
     signedIn = true; $('#signin').hidden = true;
-    $('#who').textContent = user; $('#signOut').hidden = false;
-    api('/api/reports?status=open&limit=500').then(r => repBadge(r.length)).catch(() => {});
+    $('#who').textContent = user; $('#signOut').hidden = false; $('#signOut').title = 'Signed in as ' + user;
+    api('/api/reports?status=open&limit=500').then(r => setBadge('reports', r.length)).catch(() => {});
     onSignedIn();
   }
   async function checkSession() {
