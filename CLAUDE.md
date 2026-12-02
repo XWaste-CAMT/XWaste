@@ -9,13 +9,41 @@ Our team's entry for the **CMU Zero-Waste Hackathon 2026**. We are building **Re
 
 **The problem:** tourists at destinations like Doi Suthep, Nimman, the Old City and the Night Bazaar don't know local sorting rules, can't read Thai signs, can't find a bin, or are in a hurry. Recyclables end up mixed with general waste, get contaminated, and go to landfill or open dumps. Full or broken bins make it worse and nobody tells the operator. Thailand produced ~27M tons of waste in 2023 and recycled only ~19%. A plastic bottle can take ~450 years to break down.
 
-## Competition tracks
-The competition has three tracks, all about tourism and waste (teams don't have to pick one when applying):
-- **Track 1 – Digital & Waste-Smart Tourism:** use digital technology (AI, apps, data analytics, recommendation systems, AR) to improve the tourist experience while tracking, reducing and managing waste in tourism efficiently. **← Our main track.**
-- **Track 2 – Community-Based & Smart Waste Solutions:** innovations that raise income and create value for local communities through local products, culture and the creative economy, using digital technology to connect communities with tourists and support community-led waste management at tourist sites.
-- **Track 3 – Tourism Entrepreneurship & Waste Innovation:** develop tourism products, services or business models that create economic value and can grow into a real business, using IT and innovation to solve waste problems. **← Our business model fits here.**
+## Competition rules (from the official handbook, `docs/1 คู่มือการแข่งขัน CMU Zero-Waste Hackathon 2026.pdf`)
+**CMU ZERO-WASTE HACKATHON 2026**, theme "Smart Technology & Management for Zero-Waste Tourism". Run by the Tourism-Zero project (Erasmus+, EU co-funded) at CAMT, Chiang Mai University. **2–3 Dec 2026, 09:00–17:00**, Learning Playground and Slope 113 (1st floor). Contact: Sirin Tokhiaw, 083-949-1914, sirin.tokhiaw@cmu.ac.th (Mon–Fri 09:00–17:00).
 
-Optional rewards (points spent at local shops) touch Track 2.
+- **Teams:** exactly 4 CMU undergraduates (years 1–4). At least 1 member from IT/Digital, Tourism/Hospitality, or Economics/Business. All members attend both days or the team can be disqualified (no pitch).
+- **One challenge per team** (C01, C02 or C03; see below). The challenge and its problem go into the *Challenge Identification* form; the prototype goes into the *Prototype Profile* form. Both are given on day 1 before the start (blank copies: `docs/blank-templates/`, filled copies: `docs/1 Challenge identification.docx`, `docs/2 Prototype Profile.docx`). The prototype must clearly match the chosen challenge.
+- **Prototype types accepted:** working prototype, simulation, app, website, dashboard, chatbot, product prototype, business model or other format that fits.
+- **Mentors:** max 15 minutes per team per group-work session. Prepare questions in advance. Mentor advice is only a guide; the team decides.
+- **Pitch:** official slide template only (handed out on day 1), **max 7 slides including front and back cover**, **5 min pitch + 3 min Q&A**. Cover the problem, solution, prototype, technology, waste-reduction impact and affected groups, feasibility and growth potential.
+- **Submission:** all files go to the organisers' Google Drive via a QR code given on day 1: Pitching Presentation, Challenge Identification, Prototype Profile, and anything else. Only teams with complete files on time may pitch.
+- **Bring:** your own laptop/devices.
+- **Prizes:** 1st 10,000 THB, 2nd 4,000 THB, 3rd 2,000 THB (16,000 total), e-certificates for all, mentoring, networking.
+- **Rules to respect:** the work must not infringe others' IP (cite sources for third-party data/images/code); the team is responsible for the accuracy of its data; photos/video may be taken and used by the organisers; personal data is handled under PDPA; the jury's decision is final.
+- **Industry input:** operators/practitioners from tourism and hospitality share real pain points in the session; teams may use it but are free to research on their own.
+
+### The three challenges (C01–C03, called "tracks" before)
+- **C01 – Digital & Waste-Smart Tourism:** use digital technology (AI, apps, data analytics, recommendation systems, AR) to improve the tourist experience while tracking, reducing and managing waste in tourism efficiently. **← Our challenge. Challenge ID on the forms: `C01`.**
+- **C02 – Community-Based & Smart Waste Solutions:** innovations that raise income and create value for local communities through local products, culture and the creative economy, using digital technology to connect communities with tourists and support community-led waste management at tourist sites.
+- **C03 – Tourism Entrepreneurship & Waste Innovation:** tourism products, services or business models that turn waste problems into economic value and can grow into a real business, using IT and innovation. **← Our business model fits here (use it as the second angle in the pitch).**
+
+Optional rewards (points spent at local shops) touch C02.
+
+### Judging criteria (8, use them to shape the demo, slides and forms)
+1. **Problem relevance:** a real, significant, locally relevant waste/tourism problem.
+2. **Solution quality:** clearly answers the stated challenge.
+3. **Innovation and creativity:** new idea or a creative use of existing approaches.
+4. **Feasibility:** realistic to implement.
+5. **Waste-reduction impact:** clear potential to reduce food or other waste tied to tourism.
+6. **User and stakeholder value:** meaningful value for users and affected groups.
+7. **Digital/technical potential:** appropriate, effective use of digital technology.
+8. **Sustainability and scalability:** can be extended or reused in other contexts.
+
+Ties are decided by the jury on the criteria. Mind criteria 4 and 5: we have no measured impact yet, so say "expected" and describe the pilot audit plan; never present numbers we haven't measured.
+
+### Date check
+Today the competition is running (day 1 = 2 Dec 2026). Anything still missing for the forms, slides or Drive upload is urgent.
 
 ## The v2 user flow (core of the product)
 1. **Scan.** The user takes a **photo** (still capture, **not** real-time video, so the AI gets a sharp frame and is more accurate). Result screen: item name, confidence, big bin colour and icon. If confidence is low, ask the user to pick the bin or retake the photo.
@@ -64,7 +92,7 @@ Demo flow to aim for: photograph a bottle → "PLASTIC BOTTLE 96% → RECYCLE BI
 ## Existing assets in this folder
 - `app/`: the mobile app (`app/web/app.*`, `app/web/mobile/`), staff console, Python backend and in-browser AI. The v1 kiosk is removed on `v2` (still on `main` / `v1`). The wallet and points are a v1 leftover (optional stretch).
 - `media/Recycle_Smart_Simulation.mp4`, `media/Recycle_Smart_Concept.png`, `media/Recycle_Smart_ZeroWaste.mp4`: **v1 station concept**, outdated for v2. Don't use in v2 material without redoing them.
-- `docs/`: competition forms and business-model docs (written for v1; update where they mention the station).
+- `docs/`: the official handbook (PDF), the two filled forms (`1 Challenge identification.docx`, `2 Prototype Profile.docx`, **updated for v2 on 2 Dec 2026**), blank templates, and business-model docs (`business-model/`, still written for v1; update where they mention the station). Team ID/name, member names, signatures, date and place on the forms are still blank (the team fills them in on the day).
 
 ## References
 - Ultralytics YOLO docs (training, export): https://docs.ultralytics.com
