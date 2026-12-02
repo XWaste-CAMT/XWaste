@@ -23,3 +23,12 @@ app/data/*.db-shm
 # Node / Vite (npm install, npm run build)
 node_modules/
 app/dist/
+
+# Local env files
+.env.*
+
+# Photos attached to mobile app problem reports
+app/data/reports/
+
+# Local HTTPS certificates (mkcert) for testing on a phone
+app/data/*.pem

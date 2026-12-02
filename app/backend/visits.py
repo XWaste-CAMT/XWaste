@@ -7,7 +7,7 @@ from .db import db
 
 
 def open_visit(c, cfg, token, location, ts):
-    """Continue the kiosk's current visit if it is still open, else start a new one."""
+    """Continue the wallet visit if it is still open, else start a new one."""
     if token:
         v = c.execute("SELECT * FROM visits WHERE token=?", (str(token),)).fetchone()
         if v and not v["claimed_by"] and v["location"] == location and \

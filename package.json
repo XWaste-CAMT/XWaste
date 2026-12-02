@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
   }
 }

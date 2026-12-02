@@ -1,4 +1,4 @@
-"""Taught examples: scans staff confirmed, which the kiosk matches first."""
+"""Taught examples: scans staff confirmed, which the mobile app's AI matches first."""
 import json
 
 from .config import ApiError, now

@@ -1,5 +1,6 @@
 """Scans: create, list and staff review."""
 from .config import ApiError, load_config, now
+from .geo import OTHER_AREA, area_for, clean_point
 from .db import db
 from .examples import add_example
 from .rules import clean_embedding, clean_thumb, item_bin, needs_review, purge_photos
@@ -11,12 +12,14 @@ def create_scan(body, simulated=False, ts=None):
     cfg = load_config()
     item = body.get("item")
     bin_ = item_bin(cfg, item, body.get("bin"))
-    location = body.get("location") or get_settings()["location"]
-    if location not in cfg["locations"]:
-        raise ApiError(400, "unknown location")
     source = body.get("source", "camera")
-    if source not in ("camera", "photo", "manual"):
+    if source not in ("camera", "photo", "manual", "app"):
         raise ApiError(400, "bad source")
+    app = source == "app"   # v2 mobile app: no station, no visit or points; the area comes from where the photo was taken
+    lat, lng = clean_point(body.get("lat"), body.get("lng")) if app else (None, None)
+    location = area_for(cfg, lat, lng) if app else body.get("location") or get_settings()["location"]
+    if location not in cfg["locations"] and not (app and location == OTHER_AREA):
+        raise ApiError(400, "unknown location")
     conf = body.get("confidence")
     if conf is not None:
         conf = max(0.0, min(1.0, float(conf)))
@@ -25,25 +28,25 @@ def create_scan(body, simulated=False, ts=None):
     ms = body.get("scan_ms")
     ms = int(ms) if isinstance(ms, (int, float)) and not isinstance(ms, bool) and 0 <= ms <= 600_000 else None
     ts = ts or now()
-    pts = int(cfg["points_per_scan"])
+    pts = 0 if app else int(cfg["points_per_scan"])
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
         visit = None
-        if not simulated:  # sample data has no visits
+        if not simulated and not app:  # sample data and app scans have no visits
             visit = open_visit(c, cfg, body.get("visit"), location, ts)
             if visit["items"] >= int(cfg.get("max_point_items_per_visit", 5)):
                 pts = 0  # cap per visit, so re-waving items does not farm points
         cur = c.execute(
-            "INSERT INTO scans(ts,location,item,label,bin,confidence,source,points,simulated,thumb,embedding,scan_ms,visit_id)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO scans(ts,location,item,label,bin,confidence,source,points,simulated,thumb,embedding,scan_ms,visit_id,lat,lng)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (ts, location, item, label, bin_, conf, source, pts, 1 if simulated else 0,
-             thumb, clean_embedding(body.get("embedding")), ms if source == "camera" else None, visit and visit["id"]),
+             thumb, clean_embedding(body.get("embedding")), ms if source == "camera" else None, visit and visit["id"], lat, lng),
         )
         sid = cur.lastrowid
         if visit:
             c.execute("UPDATE visits SET items=items+1, points=points+?, last=? WHERE id=?", (pts, ts, visit["id"]))
         purge_photos(c, cfg)
-    out = {"id": sid, "bin": bin_, "points": pts}
+    out = {"id": sid, "bin": bin_, "points": pts, "location": location}
     if visit:
         out["visit"] = {"token": visit["token"], "items": visit["items"] + 1, "points": visit["points"] + pts}
     return out

@@ -102,3 +102,18 @@ a.kpi:hover{outline:2px solid var(--line)}
 .shop span{color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dark);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;z-index:10}
 .toast.err{background:#B3261E}
+
+/* bins & reports */
+.rrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.rrow img,.rrow .noph{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--line2);display:grid;place-items:center;color:var(--mute)}
+.rrow .noph svg{width:26px}
+.rrow .t{font-weight:700}.rrow .m{font-size:14px;color:var(--mute)}
+.rrow select{height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 8px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line2);font-size:15px}
+.brow .m{font-size:13px;color:var(--mute)}
+.brow .tps{display:flex;gap:4px}.brow .tps button{height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;opacity:.5}
+.brow .tps button[aria-pressed=true]{opacity:1;border-color:transparent}
+.brow.off{opacity:.5}
+.checks{display:flex;gap:8px;flex-wrap:wrap}.checks label{display:flex;gap:6px;align-items:center;font-weight:600}
+.ll{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#binRows{max-height:520px;overflow:auto}

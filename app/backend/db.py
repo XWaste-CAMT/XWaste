@@ -35,11 +35,25 @@ CREATE TABLE IF NOT EXISTS visits (           -- one visitor's items at one stat
   id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE NOT NULL, location TEXT NOT NULL,
   started TEXT NOT NULL, last TEXT NOT NULL, items INTEGER NOT NULL DEFAULT 0, points INTEGER NOT NULL DEFAULT 0,
   claimed_by TEXT, claimed_at TEXT);
+CREATE TABLE IF NOT EXISTS bins (             -- real bin locations: imported from OpenStreetMap or added by staff
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
+  types TEXT NOT NULL,                        -- comma list of config.bins keys this bin accepts, e.g. "recycle,general"
+  source TEXT NOT NULL,                       -- osm | staff
+  osm_id TEXT UNIQUE,                         -- e.g. node/123456 for imported bins
+  note TEXT, active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reports (          -- problems users report about a bin (or a place with no bin)
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, bin_id INTEGER,
+  type TEXT NOT NULL,                         -- full | broken | missing | dirty | wrong_type | other
+  note TEXT, photo TEXT,                      -- photo: file name in data/reports/
+  lat REAL, lng REAL, accuracy_m INTEGER,
+  status TEXT NOT NULL DEFAULT 'open',        -- open | in_progress | resolved
+  updated TEXT NOT NULL);
 """
 
 
 NEW_SCAN_COLUMNS = {"corrected_item": "TEXT", "reviewed": "INTEGER NOT NULL DEFAULT 0", "thumb": "TEXT", "embedding": "TEXT",
-                    "scan_ms": "INTEGER", "visit_id": "INTEGER"}  # scan_ms: item first seen by the camera -> result shown (camera scans only)
+                    "scan_ms": "INTEGER", "visit_id": "INTEGER",
+                    "lat": "REAL", "lng": "REAL"}  # lat/lng: where the mobile app took the photo (source='app')  # scan_ms: item first seen by the camera -> result shown (camera scans only)
 
 
 def db():

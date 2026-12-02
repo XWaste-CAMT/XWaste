@@ -1,4 +1,4 @@
-/* Shared helpers for kiosk, console and wallet pages. The QR encoder (qrcode) is the vendored script loaded by the page. */
+/* Shared helpers for the mobile app, console and wallet pages. The QR encoder (qrcode) is the vendored script loaded by the page. */
 const RS = (() => {
   // 24x24 stroke pictograms (stroke = currentColor).
   const P = {
@@ -24,7 +24,22 @@ const RS = (() => {
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+    // mobile app
+    pin: '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+    route: '<path d="M3 11l18-8-8 18-2-8z"/>',
+    locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+    scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.5"/>',
+    full: '<path d="M5 9h14l-1.5 12h-11z"/><path d="M4 9h16"/><path d="M8 9c0-3 2-5 4-5s4 2 4 5"/><path d="M10 5.5l-2-2M14 5.5l2-2"/>',
+    broken: '<path d="M5 8h14l-1.5 13h-11z"/><path d="M4 8h16"/><path d="M12 8l-2 5 4 2-2 6"/>',
+    missing: '<path d="M5 8h14l-1.5 13h-11z" stroke-dasharray="3 3"/><path d="M4 8h16" stroke-dasharray="3 3"/><path d="M10 13a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2"/><path d="M12 18.5v.01"/>',
+    dirty: '<path d="M5 8h14l-1.5 13h-11z"/><path d="M4 8h16"/><circle cx="9" cy="14" r="1"/><circle cx="14" cy="12" r="1"/><circle cx="13" cy="17" r="1"/><path d="M8 4c1 1 1 2 0 3M12 3c1 1 1 2 0 3M16 4c1 1 1 2 0 3"/>',
+    wrong_type: '<path d="M4 7h11l-3-3M20 17H9l3 3"/>',
+    other: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+    warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+    walk: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4h4l2 4M12 8l-2 7"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/>'
   };
   const icon = (k, cls = '', sw = 2) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.unknown}</svg>`;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

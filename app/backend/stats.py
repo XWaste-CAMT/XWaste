@@ -5,7 +5,6 @@ from .config import load_config
 from .db import db
 from .scans import needs_review_count
 from .settings import get_settings
-from .station import station_status
 
 
 def stats(days, include_sim):
@@ -41,7 +40,7 @@ def stats(days, include_sim):
         top = {}
         for r in q(f"SELECT location l, {eff_item} item, COUNT(*) n FROM scans {where} GROUP BY l, item ORDER BY l, n DESC, item"):
             top.setdefault(r["l"], {"location": r["l"], "item": r["item"], "n": r["n"]})
-        u = q(f"SELECT COALESCE(SUM(source='manual' OR confidence<{float(cfg['review_below'])}),0) unsure,"
+        u = q(f"SELECT COALESCE(SUM(source='manual' OR confidence IS NULL OR confidence<{float(cfg['review_below'])}),0) unsure,"
               f" COALESCE(SUM(reviewed=1),0) reviewed FROM scans {where}")[0]
         vis = c.execute("SELECT COUNT(*) n, AVG(items) avg_items, COALESCE(SUM(claimed_by IS NOT NULL),0) claimed"
                         " FROM visits WHERE substr(started,1,10)>=?", (start,)).fetchone()  # visits are real scans only
@@ -60,7 +59,7 @@ def stats(days, include_sim):
         "points_issued": p["issued"], "points_claimed": p["claimed"], "corrections": p["wrong"],
         "avg_confidence": p["avgconf"], "simulated_count": sim_count, "include_simulated": include_sim,
         "needs_review": review, "examples": n_examples, "last_scan": last["ts"] if last else None,
-        "redemptions": redeemed, "station": station_status(), "settings": get_settings(),
+        "redemptions": redeemed, "settings": get_settings(),
     }
 
 

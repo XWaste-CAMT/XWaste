@@ -8,16 +8,17 @@ from urllib.parse import parse_qs, urlparse
 
 from .config import PORT, STATIC, VENDOR, ApiError, lan_ip, load_config
 from .demo import add_demo_data, remove_demo_data
+from .bins import create_bin, list_bins, update_bin
 from .examples import delete_example, list_examples
+from .reports import create_report, get_report, list_reports, photo_path, set_status
 from .scans import create_scan, list_scans, review_scan
 from .settings import get_settings, save_settings
-from .station import heartbeat
 from .stats import stats
 from .visits import visit_status
 from .wallet import claim, get_wallet, new_wallet, redeem
 
 
-PAGES = {"/": "/kiosk.html", "/kiosk": "/kiosk.html", "/console": "/console.html", "/wallet": "/wallet.html"}
+PAGES = {"/": "/app.html", "/app": "/app.html", "/console": "/console.html", "/wallet": "/wallet.html"}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -28,7 +29,7 @@ class Handler(SimpleHTTPRequestHandler):
         # args[0] is the request line for normal logs, but an HTTPStatus for error logs (e.g. a 404 for /favicon.ico).
         # Treating it as a string crashed the handler and the browser got an empty reply.
         line = str(args[0]) if args else ""
-        if "/api/" in line and "heartbeat" not in line:
+        if "/api/" in line:
             sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
 
     def translate_path(self, path):
@@ -62,9 +63,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def body(self):
+    def body(self, limit=400_000):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 400_000:
+        if n > limit:
             raise ApiError(413, "too large")
         try:
             body = json.loads(self.rfile.read(n) or b"{}")
@@ -81,7 +82,7 @@ class Handler(SimpleHTTPRequestHandler):
         G, P, D = method == "GET", method == "POST", method == "DELETE"
         if G and p == "/api/config":
             cfg = load_config()
-            cfg["lan_url"] = f"http://{lan_ip()}:{PORT}"
+            cfg["lan_url"] = f"{'https' if os.environ.get('SSL_CERT') else 'http'}://{lan_ip()}:{PORT}"
             cfg["settings"] = get_settings()
             return cfg
         if p == "/api/scans" and G:
@@ -103,8 +104,6 @@ class Handler(SimpleHTTPRequestHandler):
             return get_settings()
         if p == "/api/settings" and P:
             return save_settings(self.body())
-        if p == "/api/heartbeat" and P:
-            return heartbeat(self.body())
         if p == "/api/demo-data" and P:
             return add_demo_data()
         if p == "/api/demo-data" and D:
@@ -115,6 +114,20 @@ class Handler(SimpleHTTPRequestHandler):
             return get_wallet(parts[3])
         if len(parts) == 4 and parts[:3] == ["", "api", "visits"] and G:
             return visit_status(parts[3])
+        if p == "/api/bins" and G:
+            return list_bins(qs)
+        if p == "/api/bins" and P:
+            return create_bin(self.body())
+        if len(parts) == 4 and parts[:3] == ["", "api", "bins"] and P:
+            return update_bin(int(parts[3]), self.body())
+        if p == "/api/reports" and G:
+            return list_reports(qs)
+        if p == "/api/reports" and P:
+            return create_report(self.body(limit=3_000_000))   # may carry a photo (about 2.7 MB as base64 at most)
+        if len(parts) == 4 and parts[:3] == ["", "api", "reports"] and G:
+            return get_report(int(parts[3]))
+        if len(parts) == 5 and parts[:3] == ["", "api", "reports"] and P and parts[4] == "status":
+            return set_status(int(parts[3]), self.body())
         if p == "/api/claim" and P:
             return claim(self.body())
         if p == "/api/redeem" and P:
@@ -132,8 +145,24 @@ class Handler(SimpleHTTPRequestHandler):
             traceback.print_exc()
             self.send_json({"error": "server error"}, 500)
 
+    def send_photo(self, rid):
+        try:
+            path = photo_path(rid)
+            with open(path, "rb") as f:
+                data = f.read()
+        except (ApiError, OSError):
+            return self.send_json({"error": "no photo"}, 404)
+        self.send_response(200)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
         p = urlparse(self.path).path
+        parts = p.rstrip("/").split("/")
+        if len(parts) == 5 and parts[:3] == ["", "api", "reports"] and parts[4] == "photo" and parts[3].isdigit():
+            return self.send_photo(int(parts[3]))
         if p.startswith("/api/"):
             return self.handle_api("GET")
         if p.startswith("/claim/"):  # QR target: forward to the wallet page with the token

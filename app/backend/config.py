@@ -9,7 +9,7 @@ STATIC = os.path.join(ROOT, "dist")                    # pages built by Vite fro
 VENDOR = os.path.join(ROOT, "web", "public", "vendor")  # model, transformers.js, fonts: served as-is at /vendor/
 
 
-DB_PATH = os.path.join(ROOT, "data", "recycle_smart.db")
+DB_PATH = os.environ.get("RS_DB") or os.path.join(ROOT, "data", "recycle_smart.db")  # RS_DB: use another database file (tests)
 PORT = int(os.environ.get("PORT", "8000"))
 HOST = os.environ.get("HOST", "0.0.0.0")
 
