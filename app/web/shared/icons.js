@@ -45,6 +45,7 @@ const P = {
   warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
   walk: '<g transform="translate(0 0.5)"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4h4l2 4M12 8l-2 7"/></g>',
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/>',
+  flip: '<path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/>',   // switch camera: two opposite arrows
   gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-1-4-5-4-5-2s3 2 5 2zM12 8c1-4 5-4 5-2s-3 2-5 2z"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'

@@ -1,15 +1,14 @@
 """Problem reports about bins: create (with an optional photo), list, change status, serve the photo."""
 import base64
-import os
 
-from ..core.config import DB_PATH, ApiError, now
+from ..core.config import ApiError, now
 from ..core.db import db
 from ..dashboard.districts import district_for
 from ..core.geo import clean_point
+from .photo_store import photos
 
 REPORT_TYPES = ("full", "broken", "missing", "dirty", "wrong_type", "other")
 STATUSES = ("open", "in_progress", "resolved")
-PHOTO_DIR = os.path.join(os.path.dirname(DB_PATH), "reports")   # next to the database (app/data/reports)
 MAX_PHOTO_BYTES = 2_000_000
 
 
@@ -23,10 +22,8 @@ def save_photo(rid, data_url):
         raise ApiError(400, "bad photo data")
     if len(raw) > MAX_PHOTO_BYTES or raw[:3] != b"\xff\xd8\xff":
         raise ApiError(400, "photo too large or not a JPEG")
-    os.makedirs(PHOTO_DIR, exist_ok=True)
     name = f"{rid}.jpg"
-    with open(os.path.join(PHOTO_DIR, name), "wb") as f:
-        f.write(raw)
+    photos.put(name, raw)          # local folder, or the S3 bucket (see photo_store.py)
     return name
 
 
@@ -105,9 +102,13 @@ def set_status(rid, body):
     return get_report(rid)
 
 
-def photo_path(rid):
+def read_photo(rid):
+    """The JPEG bytes of a report's photo. Raises ApiError(404) if there is none."""
     with db() as c:
         r = c.execute("SELECT photo FROM reports WHERE id=?", (rid,)).fetchone()
     if not r or not r["photo"]:
         raise ApiError(404, "no photo")
-    return os.path.join(PHOTO_DIR, os.path.basename(r["photo"]))
+    try:
+        return photos.get(r["photo"])
+    except OSError:
+        raise ApiError(404, "no photo")

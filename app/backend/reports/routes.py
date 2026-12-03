@@ -1,7 +1,7 @@
 """Report routes."""
 from ..core.config import ApiError
 from ..core.http import Raw, Route
-from .reports import create_report, get_report, list_reports, photo_path, set_status
+from .reports import create_report, get_report, list_reports, read_photo, set_status
 
 
 def _list(req):
@@ -26,11 +26,7 @@ def _photo(req):
     rid = req.params["id"]
     if not rid.isdigit():
         raise ApiError(404, "not found")
-    try:
-        with open(photo_path(int(rid)), "rb") as f:
-            return Raw(f.read(), "image/jpeg")
-    except (ApiError, OSError):
-        raise ApiError(404, "no photo")
+    return Raw(read_photo(int(rid)), "image/jpeg")
 
 
 ROUTES = [

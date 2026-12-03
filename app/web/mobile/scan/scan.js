@@ -10,6 +10,7 @@ import { unlockSound, playDing, playWrong } from '../../shared/sound.js';
 
 const root = () => $('#s-scan');
 let stream = null, last = null;   // last: { photo, r, best } of the current result
+let facing = 'environment';        // the camera in use: 'environment' (back) or 'user' (front)
 let mode = 'item';               // 'item': the next photo is the item; 'bin': it is the bin the item goes in
 let binCtx = null;               // the result a bin check belongs to: { item, photo, best, res }
 
@@ -115,9 +116,10 @@ function home() {
     <div class="cam-row">
       <button class="round-btn side" id="gallery" aria-label="${esc(t('from_gallery'))}" title="${esc(t('from_gallery'))}">${icon('photo', '', 1.8)}</button>
       <button class="round-btn shoot" id="shoot" aria-label="${esc(t('take_photo'))}" title="${esc(t('take_photo'))}">${icon('camera', '', 1.8)}</button>
-      <span class="side-spacer" aria-hidden="true"></span></div></div>`;
+      <button class="round-btn side flip" id="flip" hidden aria-label="${esc(t('flip_cam'))}" title="${esc(t('flip_cam'))}">${icon('flip', '', 1.8)}</button></div></div>`;
   $('#shoot').onclick = takePhoto;
   $('#gallery').onclick = () => { stopCam(); $('#galIn').click(); };
+  $('#flip').onclick = flipCam;
 }
 export function refreshAiLine() { const el = $('#aiLine'); if (el) el.innerHTML = aiLine(); }
 
@@ -190,7 +192,7 @@ async function startCam() {
   const vf = $('#vf');
   if (!vf || !navigator.mediaDevices?.getUserMedia) return false;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    stream = await navigator.mediaDevices.getUserMedia({ video: videoOpts(facing), audio: false });
   } catch (e) {
     toast(t('cam_blocked'), true); return false;
   }
@@ -201,8 +203,27 @@ async function startCam() {
   $('#fCancel').onclick = home;
   $('#shoot').setAttribute('aria-label', t('shutter')); $('#shoot').title = t('shutter');
   $('#shoot').classList.add('live');
+  showFlip(true);
   await v.play().catch(() => {});
   return true;
+}
+/* 'ideal' rather than 'exact': a laptop with one webcam still gets a camera instead of an error. */
+function videoOpts(f) { return { facingMode: { ideal: f }, width: { ideal: 1920 }, height: { ideal: 1080 } }; }
+/* The switch button shows only on phones (touch screens), and only while the camera feed is live. */
+function showFlip(on) { const f = $('#flip'); if (f) f.hidden = !(on && coarse()); }
+/* Switches between the back and the front camera: the feed in the frame changes, the frame stays. */
+async function flipCam() {
+  const next = facing === 'environment' ? 'user' : 'environment';
+  let s;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ video: videoOpts(next), audio: false });
+  } catch (e) {
+    toast(t('cam_blocked'), true); return;
+  }
+  stream?.getTracks().forEach(tk => tk.stop());   // stop the old camera (stopCam would also hide the button)
+  facing = next; stream = s;
+  const v = $('#vf')?.querySelector('video');
+  if (v) { v.srcObject = stream; await v.play().catch(() => {}); }
 }
 function shoot(v) {
   if (!v || v.readyState < 2 || !v.videoWidth) return;
@@ -215,7 +236,7 @@ function shoot(v) {
 }
 /* One still photo has been taken: it is either the item or the bin, depending on the mode. */
 function captured(src) { return mode === 'bin' ? analyseBin(src) : analyse(src); }
-function stopCam() { stream?.getTracks().forEach(tk => tk.stop()); stream = null; }
+function stopCam() { stream?.getTracks().forEach(tk => tk.stop()); stream = null; showFlip(false); }
 export function leaveScan() { stopCam(); closeBin(); }
 
 async function onFile(e) {
@@ -252,10 +273,11 @@ function binCheckView() {
     <div class="cam-row">
       <button class="round-btn side" id="gallery" aria-label="${esc(t('from_gallery'))}" title="${esc(t('from_gallery'))}">${icon('photo', '', 1.8)}</button>
       <button class="round-btn shoot" id="shoot" aria-label="${esc(t('take_photo'))}" title="${esc(t('take_photo'))}">${icon('camera', '', 1.8)}</button>
-      <span class="side-spacer" aria-hidden="true"></span></div>
+      <button class="round-btn side flip" id="flip" hidden aria-label="${esc(t('flip_cam'))}" title="${esc(t('flip_cam'))}">${icon('flip', '', 1.8)}</button></div>
     <div class="sh-actions"><button class="btn ghost" id="binBack">${esc(t('cancel'))}</button></div></div>`;
   $('#shoot').onclick = takePhoto;
   $('#gallery').onclick = () => { stopCam(); $('#galIn').click(); };
+  $('#flip').onclick = flipCam;
   $('#binBack').onclick = () => { stopCam(); mode = 'item'; if (binCtx) result(binCtx.photo, binCtx.best, binCtx.res); else home(); };
   startCam();   // the camera is live as soon as the bin check opens; no fallback picker here
 }
