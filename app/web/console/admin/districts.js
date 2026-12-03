@@ -9,7 +9,7 @@ import { $, C, periodSeg, onData, loadData, PERIOD, skelRows, clearSkel } from '
 
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
-const RAMP = ['#E3F1E8', '#B5DCC4', '#7FC09A', '#3F9C6B', '#0E6B3C']; // light to dark green
+const RAMP = ['#FFF3B0', '#FDBE5C', '#F26B38', '#C2185B', '#4A0F6B']; // low to high: yellow, orange, red-orange, magenta, deep purple
 const CITY = 'Mueang Chiang Mai';
 // The city and the districts around it: the map may pan over these, and they are drawn in full colour.
 const NEAR = [CITY, 'Mae Rim', 'Hang Dong', 'San Sai', 'San Kamphaeng', 'Saraphi', 'Doi Saket', 'San Pa Tong', 'Mae On', 'Samoeng'];
@@ -107,7 +107,7 @@ function renderMap() {
   layer = L.geoJSON(C.geo, {
     style: f => {
       const n = f.properties.name_en, d = distOf(n), near = NEAR.includes(n), on = hl === n;
-      return { fillColor: colorFor(d ? m.get(d) : null, br), fillOpacity: near ? .72 : .25, color: on ? '#121514' : '#fff', weight: on ? 3 : 1.2 };
+      return { fillColor: colorFor(d ? m.get(d) : null, br), fillOpacity: near ? .85 : .25, color: on ? '#121514' : '#fff', weight: on ? 3 : 1.2 };
     },
     onEachFeature: (f, l) => {
       const n = f.properties.name_en; byName[n] = l;
