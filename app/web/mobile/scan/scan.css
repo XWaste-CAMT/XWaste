@@ -80,7 +80,8 @@
 .r-item{display:flex;gap:8px;align-items:center;color:var(--ink)}
 .r-item>svg{width:28px;height:28px;flex:none}
 .r-item b{overflow-wrap:anywhere;display:block;font-size:18px;line-height:1.15}.r-item span{display:block;font-size:14px;font-weight:700;opacity:.85}
-.r-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.r-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;width:100%;min-width:0}
+.r-hero>*{align-self:stretch;max-width:100%;min-width:0}   /* children fill the panel width so long lines wrap inside the screen */
 .r-bin svg{width:132px;height:132px;stroke-width:1.6}
 .r-name{overflow-wrap:anywhere;font-size:clamp(40px,12vw,64px);line-height:.95;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
 .r-put{margin:0;font-size:20px;font-weight:700;overflow-wrap:anywhere}
