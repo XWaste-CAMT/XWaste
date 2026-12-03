@@ -3,6 +3,7 @@ export const SCAN = {
   scan_h: { en: 'Which bin does it go in?', th: 'ขยะนี้ทิ้งถังไหน?', zh: '这个垃圾该扔哪个桶？', ko: '어느 통에 버릴까요?' },
   scan_sub: { en: 'Take one clear photo of the item.', th: 'ถ่ายรูปขยะให้ชัด 1 รูป', zh: '给物品拍一张清晰的照片', ko: '물건을 선명하게 한 장 찍어 주세요' },
   take_photo: { en: 'Take photo', th: 'ถ่ายรูป', zh: '拍照', ko: '사진 찍기' },
+  flip_cam: { en: 'Switch camera', th: 'สลับกล้อง', zh: '切换摄像头', ko: '카메라 전환' },
   from_gallery: { en: 'Choose from gallery', th: 'เลือกจากคลังรูป', zh: '从相册选择', ko: '앨범에서 선택' },
   ai_loading: { en: 'Starting the AI… (first time takes a few seconds)', th: 'กำลังเปิด AI… (ครั้งแรกใช้เวลาสักครู่)', zh: '正在启动 AI…（首次需要几秒）', ko: 'AI 시작 중… (처음엔 몇 초 걸려요)' },
   ai_ready: { en: 'AI ready · works offline', th: 'AI พร้อม · ใช้ได้แม้ไม่มีเน็ต', zh: 'AI 已就绪 · 可离线使用', ko: 'AI 준비 완료 · 오프라인 가능' },

@@ -17,6 +17,7 @@
 .round-btn{border-radius:50%;border:0;display:grid;place-items:center;padding:0}
 .round-btn.side{justify-self:end;width:56px;height:56px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .round-btn.side svg{width:26px;height:26px}
+.round-btn.side.flip{justify-self:start}   /* the switch button sits on the right of the shutter */
 .round-btn.shoot{width:80px;height:80px;background:var(--brand);color:#fff;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--brand),0 6px 18px rgba(14,107,60,.3)}
 .round-btn.shoot svg{width:36px;height:36px}
 .round-btn.shoot.live{background:#fff;color:var(--brand);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--brand)}
