@@ -197,7 +197,7 @@ async function startCam() {
     toast(t('cam_blocked'), true); return false;
   }
   if (!vf.isConnected) { stopCam(); return true; }   // user left the screen while the permission prompt was open
-  const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.srcObject = stream;
+  const v = newVideo(stream);
   vf.classList.add('live'); vf.prepend(v);
   vf.insertAdjacentHTML('beforeend', `<button class="vf-x" id="fCancel" aria-label="${esc(t('cancel'))}" title="${esc(t('cancel'))}">${icon('close', '', 2.4)}</button>`);
   $('#fCancel').onclick = home;
@@ -207,6 +207,7 @@ async function startCam() {
   await v.play().catch(() => {});
   return true;
 }
+function newVideo(s) { const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.srcObject = s; return v; }
 /* 'ideal' rather than 'exact': a laptop with one webcam still gets a camera instead of an error. */
 function videoOpts(f) { return { facingMode: { ideal: f }, width: { ideal: 1920 }, height: { ideal: 1080 } }; }
 /* The switch button shows only on phones (touch screens), and only while the camera feed is live. */
@@ -222,8 +223,12 @@ async function flipCam() {
   }
   stream?.getTracks().forEach(tk => tk.stop());   // stop the old camera (stopCam would also hide the button)
   facing = next; stream = s;
-  const v = $('#vf')?.querySelector('video');
-  if (v) { v.srcObject = stream; await v.play().catch(() => {}); }
+  const old = $('#vf')?.querySelector('video');
+  if (!old) return;
+  // A fresh element, not a new srcObject on the old one: phones keep the old feed's size and orientation on a reused element.
+  const v = newVideo(stream);
+  old.replaceWith(v);
+  await v.play().catch(() => {});
 }
 function shoot(v) {
   if (!v || v.readyState < 2 || !v.videoWidth) return;
