@@ -1,138 +1,137 @@
-# Recycle Smart (CMU Zero-Waste Hackathon 2026)
+# WasteGuide
 
-AI camera station for tourist-spot waste bins. A visitor holds an item up to the camera, the screen shows which bin it goes in (colour + icon, TH / EN / 中文 / 한국어), the scan is logged, and a QR code gives them points to spend at partner shops.
+WasteGuide is a mobile web app that helps tourists in Chiang Mai sort their waste. It was built for the CMU Zero-Waste Hackathon 2026, challenge C01 (Digital and Waste-Smart Tourism).
 
----
+## What it does
 
-## How to run it (step by step)
+There is no hardware. The app works with the ordinary bins already in place.
 
-### 1. One-time setup
+1. **Photograph an item.** One still photo, not live video. The AI runs in the browser and says what the item is, with a confidence score.
+2. **See which bin it goes in.** The result shows the bin colour and icon. A map shows the nearest bin that takes this waste, with a link to Google Maps for directions.
+3. **Photograph the bin to confirm.** The app checks the bin colour. A correct check earns 10 points, up to 100 a day per wallet.
+4. **Report a problem.** At a bin, the user can report that it is full, broken, missing, dirty or the wrong type. The location is filled in automatically.
 
-You need **Python 3**, **Node.js 20 or newer** and **Safari** (Chrome also works). No account needed.
+The app also has a map of bins and a rewards screen with sample partner shops. The staff console has an Overview (dashboard), a district map, Reports, Bins and an AI review tab. Data that is not real yet is labelled "simulated" or "sample".
 
-Open the **Terminal** app and check both:
+The interface uses icons and colours first, and text second. It is available in Thai, English, Chinese and Korean.
 
-```bash
-python3 --version
-node --version
-```
+## The four bins
 
-You need `Python 3.9` or higher and `v20` or higher. If not, install Python from https://www.python.org/downloads/ and Node.js from https://nodejs.org.
-
-Then, once, in the project folder (this needs internet; after that everything runs offline):
-
-```bash
-cd XWaste
-npm install
-```
-
-### 2. Start it
-
-In Terminal, in the project folder:
-
-```bash
-npm start
-```
-
-This builds the web pages (a second or two) and starts the server. Leave this Terminal window open. It prints the address, `http://localhost:8000`. The app runs only while this window is running.
-
-If the pages are already built and nothing changed, `python3 app/server.py` starts the server alone.
-
-> macOS may ask "Do you want Python to accept incoming network connections?" Click **Allow**. Phones need it.
-
-### 3. Open the three screens
-
-Use **Safari**. Open each address in its own tab.
-
-| Screen | Address | For |
+| Bin | Colour | Takes |
 |---|---|---|
-| **Kiosk** | http://localhost:8000 | The visitor screen with the camera. Use View > Enter Full Screen in Safari. |
-| **Console** | http://localhost:8000/console | Staff: dashboard, review & teach, settings. |
-| **Wallet** | http://localhost:8000/wallet | The visitor's phone page. |
+| RECYCLE | Yellow | Bottles, cans |
+| ORGANIC | Green | Food, peels |
+| GENERAL | Blue | Everything else |
+| HAZARDOUS | Red | Batteries, light bulbs and tubes, aerosol cans, household chemicals |
 
-### 4. Turn the camera on
+The colours follow the Thai four-colour bin scheme.
 
-When the kiosk opens, Safari asks **"localhost wants to use your camera"**. Click **Allow**. The first load takes a few seconds while the AI model starts.
+## How it works
 
-If the screen says **"Camera is off"**:
-1. Click the **aA** button at the left of Safari's address bar, or Safari menu > Settings > Websites > Camera, set **localhost** to **Allow**, then **tap the screen**.
-2. Or tap the screen, then click Allow when Safari asks.
-3. If it says the camera is in use, quit Zoom, FaceTime or any other app using it, then tap the screen.
-4. Still nothing? Check macOS **System Settings > Privacy & Security > Camera** and make sure Safari is switched on, then reload. Quit and reopen Safari if it still fails.
-5. No camera at all (or just testing)? Click the small **gear** icon (bottom right) and choose **Use a photo**.
+```
++------------------------------+      +------------------------------+
+| Mobile app (phone)           |      | Staff console (laptop)       |
+| app/web/mobile               |      | app/web/console              |
+| AI (MobileCLIP) runs here,   |      | Overview, Districts,         |
+| in the browser               |      | Reports, Bins, AI review     |
++------------------------------+      +------------------------------+
+               |                                     |
+               +------------------+------------------+
+                                  |
+                                  v
++----------------------------------------------------------------+
+| Python server (app/server.py)                                  |
+| standard library only, one route table per domain              |
++----------------------------------------------------------------+
+               |                                     |
+               v                                     v
++------------------------------+      +------------------------------+
+| SQLite                       |      | Report photos                |
+| one database file            |      | on disk, or in an S3-        |
+| app/data/recycle_smart.db    |      | compatible bucket, if set    |
++------------------------------+      +------------------------------+
 
-### 5. Try the demo
-
-1. Hold an item (a bottle, a can, a banana, a towel) in the frame and keep it still for a moment.
-2. The screen turns the colour of the bin: yellow RECYCLE, green ORGANIC, blue GENERAL. Hold up the next item straight away; it replaces the result.
-3. When you're done, scan the one QR code next to the instructions with your phone (same Wi-Fi as the laptop). The wallet opens and you get **+10 points per item** (up to 5 items per visit). A visit ends 45 s after the last item.
-4. If the AI isn't sure, it asks which bin and highlights the two likeliest ones.
-5. Open the console to see the scan on the dashboard.
-
-On the console, **Add sample data** fills the dashboard for a presentation. Sample rows are always labelled "sample" and can be removed.
-
-### 6. Stop it
-
-Click the Terminal window and press `Ctrl+C`. To start again, repeat step 2. Your data is kept.
-
-To use another port: `PORT=8080 npm start`.
-
-### For developers: live reload
-
-Run two Terminal windows in the project folder:
-
-```bash
-python3 app/server.py   # the API (build once with npm run build first)
-npm run dev             # the pages with live reload, at http://localhost:5173
+Optional deploy path (see Deployment):
+GitHub Actions --> Amazon ECR --> AWS EC2 (rolled out with AWS Systems Manager)
 ```
 
-Edit files in `app/web/` and the browser reloads. Note: the QR code on the kiosk points to the Python server (port 8000), which serves the last build.
+- The phone runs the AI model in the browser. The app sends each scan result (item, confidence, location, time) to the server.
+- The staff console talks to the same server. It needs a staff sign-in.
+- The server keeps scans, bins and reports in SQLite. Report photos go to disk, or to an S3-compatible bucket when one is set.
 
----
+## Tech stack
 
-## When something goes wrong
+| Layer | Technology | Why |
+|---|---|---|
+| Mobile app | HTML, CSS and JavaScript modules, built with Vite | Simple, and it works in a phone browser |
+| Item AI | MobileCLIP-S0 in the browser (Transformers.js and ONNX Runtime Web, vendored) | Runs offline, no API key, no cost per scan |
+| Map | Leaflet with OpenStreetMap tiles | Free, no API key, no billing |
+| Staff console | Same stack as the app, one module per tab | Each tab can change without touching the others |
+| Server | Python 3, standard library only | Nothing to install. boto3 is needed only for S3 photos |
+| Database | SQLite | One file, no setup, enough for a prototype |
+| Packaging | Docker (Node build stage, Python runtime) | The same image runs locally and on the server |
+| Deploy | GitHub Actions, Amazon ECR, AWS EC2, AWS Systems Manager | Rolls out without opening an SSH port |
 
-| Problem | Fix |
+## Quick start
+
+You need Node.js 20.19 or newer (or 22.12 or newer) and Python 3.
+
+```bash
+npm install     # once
+npm start       # builds the pages and starts the server
+```
+
+Then open:
+
+- **http://localhost:8000/app** for the mobile app (it shows in a phone frame on a laptop)
+- **http://localhost:8000/console** for the staff console (sign in with a staff account)
+
+To create a staff account, and for everything else (the step-by-step checks, the phone test, bin import and troubleshooting), see [docs/running-locally.md](docs/running-locally.md).
+
+## Project layout
+
+| Folder | What it holds |
 |---|---|
-| "Cannot reach the station server" | The server isn't running. Do step 2 again. |
-| "The web pages are not built yet" | Run `npm install` once, then `npm start`. |
-| `Address already in use` | An old server is still running. Press `Ctrl+C` in its window, or use `PORT=8080 npm start`. |
-| Camera is off | See step 4. |
-| Phone can't open the QR link | Phone must be on the same Wi-Fi. In macOS **System Settings > Network > Firewall**, allow Python, or turn the firewall off for the demo. |
-| It guesses the wrong bin | In the console, open **Review & teach**, pick what the item really is, press **Save and teach**. It remembers. |
-| Start from zero | Stop the server, delete `app/data/recycle_smart.db`, start again. |
+| `app/web` | Front-end code: the mobile app (`mobile/`), the staff console (`console/`), shared code, the AI classifier (`ai/`), the wallet page (`wallet/`) and static files in `public/` (model, fonts, images) |
+| `app/backend` | The Python server code, one package per domain (scans, bins, reports, checks, dashboard, staff, and so on) |
+| `app/config` | Settings as JSON: items and their AI prompts, AI thresholds, places, bins and wallet points |
+| `app/tools` | Command-line tools: staff accounts, OSM bin import, district import and sample bins |
+| `app/dist` | The built pages (made by `npm run build`, not in git) |
+| `app/data` | The local database and report photos (not in git) |
+| `deploy` | Scripts that run on the EC2 instance (rollout, demo tunnel) and an env file example |
+| `docs` | The competition handbook and forms, the business model, the deployment plan and the detailed run guide |
+| `.github/workflows` | The GitHub Actions deploy workflow |
 
----
+`app/server.py` is the server entry point.
 
-## The AI
+## Deployment
 
-- **Model:** MobileCLIP-S0, run inside the browser (works offline; files are in `app/web/public/vendor/`, about 108 MB).
-- **How it decides:** it compares the camera image with short descriptions of each item in `app/config.json` (`"prompts"`), e.g. `"a towel with a printed picture"`. To handle a new item, add an item or a prompt there and reload the kiosk. No training needed.
-- **Teach it:** corrections in **Review & teach** are stored as examples. The kiosk recognises that object from then on, within about 15 seconds. Remove examples under **Station & AI**.
-- **Thresholds** in `config.json`: `auto_scan_threshold` and `auto_scan_frames` (when it scans by itself), `manual_scan_min` (below this it asks the visitor to pick a bin), `teach_similarity`.
+The app ships as one Docker image. GitHub Actions builds the image from the Dockerfile and pushes it to Amazon ECR. It then deploys the image to an AWS EC2 instance through AWS Systems Manager. The deploy runs a health check, and if the new container does not answer it rolls back to the previous image.
 
-Test on 24 photos: old MobileNet ~5 right, **MobileCLIP-S0 22 right (24 of 24 bins)**, including towels with printed pictures.
+For the demo, `deploy/demo-up.sh` starts the container behind a temporary Cloudflare tunnel, which gives a public HTTPS link. There is no domain and no Caddy. What is built, the open items and the options considered are in [docs/deployment-plan.md](docs/deployment-plan.md).
 
-## Project files
+## Limitations
 
-| Part | Where |
-|---|---|
-| Kiosk | `app/web/kiosk.html`, `kiosk.css`, `kiosk.js` (wiring) and `app/web/kiosk/` (state, strings, camera loop, scan logic, screens, visit QR, staff menu) |
-| AI | `app/web/ai.js` (model and libraries in `app/web/public/vendor/`, served as-is) |
-| Staff console | `app/web/console.html`, `console.css`, `console.js` |
-| Wallet | `app/web/wallet.html`, `wallet.js` |
-| Shared helpers | `app/web/common.js` |
-| Rules, languages, locations, shops | `app/config.json` |
-| Backend | `app/server.py` (start-up) and `app/backend/` (database, scans, visits, wallet, stats, routes; Python standard library only) |
-| Build | `vite.config.js`, `package.json`; output in `app/dist/` (not in git) |
-| Data | `app/data/recycle_smart.db` (SQLite) |
+- The AI's accuracy has not been measured on a labelled test set yet.
+- The CO₂ and weight figures are estimates, not measurements.
+- The bins come from OpenStreetMap plus sample bins. Most OpenStreetMap litter bins do not say which waste they take.
+- Demo data is simulated and labelled as such in the app and the console.
+- The app runs on one server with one disk.
+- The Thai, Chinese and Korean text needs review by native speakers.
 
-API: `GET /api/config`, `GET|POST /api/scans`, `POST /api/scans/{id}/correct|confirm`, `GET /api/examples`, `DELETE /api/examples/{id}`, `GET /api/stats?days=1|7|30&sim=0|1`, `GET|POST /api/settings`, `POST /api/heartbeat`, `POST|DELETE /api/demo-data`, `POST /api/wallets`, `GET /api/wallets/{id}`, `GET /api/visits/{token}`, `POST /api/claim`, `POST /api/redeem`.
+The full list of known limits is in [docs/running-locally.md](docs/running-locally.md#known-limits).
 
-## Known limits
+## Data sources and credits
 
-- Dirty, crushed or half-hidden items get lower confidence; those go to the visitor picker and the review list.
-- LEDs are on-screen only. Real GPIO LEDs would hook into `create_scan` in `app/backend/scans.py`.
-- The console has no login; fine for a local demo, not for deployment.
-- Partner shops in `config.json` are samples.
-- Next: run on a Raspberry Pi 5 in Chromium kiosk mode, or fine-tune YOLO on TACO / TrashNet.
+- **OpenStreetMap:** bin locations (imported from the Overpass API), the map tiles, and the Chiang Mai district boundaries in `app/districts.geojson`. Map data is © OpenStreetMap contributors, licensed under the ODbL. See [openstreetmap.org](https://www.openstreetmap.org).
+- **Wikimedia Commons:** three sample shop photos. Authors and licences are listed in [app/web/public/vendor/shops/CREDITS.txt](app/web/public/vendor/shops/CREDITS.txt).
+- **MobileCLIP-S0:** the model files are in `app/web/public/vendor/models/`. The vendor folder has no licence text for the model, so check the model's licence before any public release.
+- **Other libraries:** Leaflet (see [package.json](package.json)), Transformers.js and ONNX Runtime Web (in `app/web/public/vendor/transformers/`), and the fonts in `app/web/public/vendor/fonts/`.
+
+## Team and competition
+
+Built by the team for the CMU Zero-Waste Hackathon 2026, where it won 1st place.
+
+## Status
+
+Prototype. A demo runs on a temporary public link while the team tests it, so the address can change. This is the `v2` branch. The `main` and `v1` branches hold the earlier camera-station concept.
