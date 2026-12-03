@@ -1,0 +1,8 @@
+# Caddy on the EC2 host: HTTPS for the site (certificate from Let's Encrypt) and a reverse proxy to the container.
+# Replace DOMAIN_HERE with the domain whose A record points at the Elastic IP, then copy this file to
+# /etc/caddy/Caddyfile and run: sudo systemctl reload caddy
+# The container publishes port 8000 on 127.0.0.1 only, so the site is reachable only through this proxy.
+
+DOMAIN_HERE {
+    reverse_proxy 127.0.0.1:8000
+}
