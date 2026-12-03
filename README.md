@@ -130,7 +130,7 @@ The full list of known limits is in [docs/running-locally.md](docs/running-local
 
 ## Team and competition
 
-Built by the team for the CMU Zero-Waste Hackathon 2026.
+Built by the team for the CMU Zero-Waste Hackathon 2026, where it won 1st place.
 
 ## Status
 
