@@ -8,6 +8,7 @@ Contents:
 - [Services used](#services-used)
 - [Staff accounts](#staff-accounts)
 - [Load real bins (once, needs internet)](#load-real-bins-once-needs-internet)
+- [Command-line tools](#command-line-tools)
 - [Run and check each flow](#run-and-check-each-flow)
 - [Testing on a real phone](#testing-on-a-real-phone)
 - [Mobile app files](#mobile-app-files)
@@ -63,6 +64,17 @@ python3 app/tools/import_osm_bins.py            # litter bins + recycling points
 ```
 
 OpenStreetMap has few bins in Chiang Mai (19 in the test area, 5 recycling, 0 organic) and usually doesn't say which waste a litter bin takes (they come in as GENERAL). For the demo spot, add the real bins and their types in the console under **Bins & reports**. Visitors can also add a bin with the green **+** button on the map (`POST /api/bins/suggest`, public, limits in `app/config/bins_users.json`); it shows "Added by a user" and staff can edit or deactivate it. Run with `--dry-run` to preview, `--update` to refresh. If it says the servers are busy, try again in a few minutes.
+
+## Command-line tools
+
+All are in `app/tools/` and run with `python3` from the repo root (they use the local database, or `RS_DB` if set).
+
+| Tool | What it does |
+|---|---|
+| `staff.py` | Staff accounts (see above) |
+| `import_osm_bins.py` | Imports litter bins and recycling points from OpenStreetMap |
+| `seed_sample_bins.py` | Adds labelled "Sample" bins for the demo area |
+| `import_districts.py` | Imports the district boundaries (`app/districts.geojson`) used by the district map |
 
 ## Run and check each flow
 

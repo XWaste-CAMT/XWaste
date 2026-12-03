@@ -2,30 +2,16 @@
 
 WasteGuide is a mobile web app that helps tourists in Chiang Mai sort their waste. It was built for the CMU Zero-Waste Hackathon 2026, challenge C01 (Digital and Waste-Smart Tourism).
 
-## Contents
-
-- [What it does](#what-it-does)
-- [The four bins](#the-four-bins)
-- [How it works](#how-it-works)
-- [Tech stack](#tech-stack)
-- [Quick start](#quick-start)
-- [Project layout](#project-layout)
-- [Deployment](#deployment)
-- [Limitations](#limitations)
-- [Data sources and credits](#data-sources-and-credits)
-- [Team and competition](#team-and-competition)
-- [Status](#status)
-
 ## What it does
 
 There is no hardware. The app works with the ordinary bins already in place.
 
 1. **Photograph an item.** One still photo, not live video. The AI runs in the browser and says what the item is, with a confidence score.
 2. **See which bin it goes in.** The result shows the bin colour and icon. A map shows the nearest bin that takes this waste, with a link to Google Maps for directions.
-3. **Photograph the bin to confirm.** The app checks the bin colour. A correct check earns points.
+3. **Photograph the bin to confirm.** The app checks the bin colour. A correct check earns 10 points, up to 100 a day per wallet.
 4. **Report a problem.** At a bin, the user can report that it is full, broken, missing, dirty or the wrong type. The location is filled in automatically.
 
-The app also has a map of bins, points for correct checks, and a rewards screen with sample partner shops. The staff console has an Overview (dashboard), a district map, Reports, Bins and an AI review tab. Data that is not real yet is labelled "simulated" or "sample".
+The app also has a map of bins and a rewards screen with sample partner shops. The staff console has an Overview (dashboard), a district map, Reports, Bins and an AI review tab. Data that is not real yet is labelled "simulated" or "sample".
 
 The interface uses icons and colours first, and text second. It is available in Thai, English, Chinese and Korean.
 
@@ -112,7 +98,7 @@ To create a staff account, and for everything else (the step-by-step checks, the
 | `app/tools` | Command-line tools: staff accounts, OSM bin import, district import and sample bins |
 | `app/dist` | The built pages (made by `npm run build`, not in git) |
 | `app/data` | The local database and report photos (not in git) |
-| `deploy` | Scripts that run on the EC2 instance, a Caddy config example and an env file example |
+| `deploy` | Scripts that run on the EC2 instance (rollout, demo tunnel) and an env file example |
 | `docs` | The competition handbook and forms, the business model, the deployment plan and the detailed run guide |
 | `.github/workflows` | The GitHub Actions deploy workflow |
 
@@ -122,7 +108,7 @@ To create a staff account, and for everything else (the step-by-step checks, the
 
 The app ships as one Docker image. GitHub Actions builds the image from the Dockerfile and pushes it to Amazon ECR. It then deploys the image to an AWS EC2 instance through AWS Systems Manager. The deploy runs a health check, and if the new container does not answer it rolls back to the previous image.
 
-Details, options and the open decisions are in [docs/deployment-plan.md](docs/deployment-plan.md).
+For the demo, `deploy/demo-up.sh` starts the container behind a temporary Cloudflare tunnel, which gives a public HTTPS link. There is no domain and no Caddy. What is built, the open items and the options considered are in [docs/deployment-plan.md](docs/deployment-plan.md).
 
 ## Limitations
 
@@ -148,4 +134,4 @@ Built by the team for the CMU Zero-Waste Hackathon 2026.
 
 ## Status
 
-Prototype. A demo runs on a temporary public link while the team tests it. This is the `v2` branch. The `main` and `v1` branches hold the earlier camera-station concept.
+Prototype. A demo runs on a temporary public link while the team tests it, so the address can change. This is the `v2` branch. The `main` and `v1` branches hold the earlier camera-station concept.

@@ -9,7 +9,8 @@
 __pycache__/
 *.pyc
 
-# Local database (created on first run; holds real scans and wallets)
+# Local database, seed-ID file and photos (created on first run; holds real scans and wallets)
+app/data/
 app/data/*.db
 app/data/*.db-journal
 app/data/*.db-wal
@@ -32,3 +33,6 @@ app/data/reports/
 
 # Local HTTPS certificates (mkcert) for testing on a phone
 app/data/*.pem
+
+# Private keys and certificates
+*.pem
