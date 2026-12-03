@@ -20,7 +20,7 @@ textarea{border:1px solid var(--line);border-radius:14px;padding:10px 12px;backg
 /* Apple-style screens (Rewards, Profile): a large title, grouped inset lists with hairline separators,
    section captions in small caps, and quiet pill buttons. */
 .page{padding:0 16px 28px}
-.large{margin:8px 2px 2px;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.large{overflow-wrap:anywhere;margin:8px 2px 2px;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .lead{margin:0 2px 4px;font-size:15px;color:var(--mute)}
 .sec{margin:24px 18px 7px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:8px}
 .group{margin-top:12px;background:var(--card);border-radius:14px;overflow:hidden}
@@ -28,11 +28,11 @@ textarea{border:1px solid var(--line);border-radius:14px;padding:10px 12px;backg
 .row + .row{box-shadow:inset 0 .5px 0 var(--line)}
 .row > span:first-child{flex:1;min-width:0}
 .row .txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.row .txt b{font-size:17px;font-weight:600}
+.row .txt b{font-size:17px;font-weight:600;overflow-wrap:anywhere}
 .row .txt span{font-size:15px;color:var(--mute);overflow-wrap:anywhere}
 .val{font-size:17px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .row button.val{background:none;border:0}
-.pill{min-height:34px;padding:0 14px;border:0;border-radius:17px;background:#E3F0E9;color:var(--brand);font:inherit;font-size:15px;font-weight:700;white-space:nowrap}
+.pill{min-height:34px;padding:0 14px;border:0;border-radius:17px;background:#E3F0E9;color:var(--brand);font:inherit;font-size:15px;font-weight:700;max-width:55%;line-height:1.2;padding-top:5px;padding-bottom:5px;overflow-wrap:anywhere}
 .pill.solid{background:var(--brand);color:#fff}
 .pill:disabled{background:none;color:var(--mute);font-weight:600;padding:0 2px}
 .link{min-height:44px;padding:0 2px;background:none;border:0;color:var(--brand);font:inherit;font-size:17px;font-weight:600;text-decoration:none}

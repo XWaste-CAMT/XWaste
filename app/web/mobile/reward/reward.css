@@ -1,7 +1,7 @@
 /* Rewards screen: list styles are in ui.css (shared with Profile). Shop cards: a picture, the reward and redeem, then the map link. */
 .code-card{padding:20px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .code-card .qr svg{width:200px;height:200px;border-radius:14px;display:block}
-.code-card .code{font-size:24px;letter-spacing:.14em;margin-top:4px}
+.code-card .code{max-width:100%;overflow-wrap:anywhere;font-size:24px;letter-spacing:.14em;margin-top:4px}
 .code-card .lead{font-size:15px;color:var(--ink)}
 .code-card .pill{margin-top:6px;min-height:44px;padding:0 22px;font-size:17px}
 .shop{margin-top:14px}

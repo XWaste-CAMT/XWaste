@@ -34,6 +34,7 @@
   box-shadow:0 -6px 24px rgba(0,0,0,.14);padding:10px 16px 16px}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 .near{background:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.near{overflow-wrap:anywhere}
 .near.empty{flex-direction:row;align-items:center;color:var(--mute)}.near.empty svg{width:28px;flex:none}.near.empty p{margin:0}
 .eyebrow{font-size:13px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.04em}
 .takes{display:flex;gap:6px;flex-wrap:wrap}
@@ -45,7 +46,7 @@
 .row2 .btn{white-space:normal;line-height:1.2;min-height:52px}
 .blist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .blist button{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:10px 12px;text-align:left}
-.blist span{flex:1}.blist em{color:var(--warn);display:inline-block;vertical-align:-3px}.blist em svg{width:16px}
+.blist span{flex:1;overflow-wrap:anywhere}.blist em{color:var(--warn);display:inline-block;vertical-align:-3px}.blist em svg{width:16px}
 .blist b{font-size:14px;color:var(--mute)}
 .tdots,.blist .tdots{display:flex;gap:2px;flex:none}.tdots i{width:12px;height:12px;border-radius:6px}
 .credit{font-size:12px;color:var(--mute);margin:10px 0 0;text-align:center}
@@ -58,13 +59,13 @@
 .me{width:20px;height:20px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.2),0 1px 4px rgba(0,0,0,.3)}
 
 /* No bin picked: the map alone, with a 'Your reports' pill at the bottom centre */
-.reports-pill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:500;min-height:48px;border:0;border-radius:24px;background:#fff;color:var(--ink);font-weight:800;font-size:15px;padding:0 18px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.2);white-space:nowrap}
+.reports-pill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:500;min-height:48px;border:0;border-radius:24px;background:#fff;color:var(--ink);font-weight:800;font-size:15px;padding:0 18px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.2);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 .reports-pill svg{width:20px;height:20px}
 
 /* The bin card's source tag and the add-a-bin form */
 .srctag{align-self:flex-start;margin:-4px 0 0;font-size:12px;font-weight:700;color:var(--soft);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:1px 8px}
 .add-types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.add-type{display:flex;align-items:center;gap:8px;min-height:52px;border:2px solid var(--c);border-radius:16px;background:#fff;color:#121514;font-weight:800;font-size:15px;padding:0 10px;text-align:left}
+.add-type{overflow-wrap:anywhere;line-height:1.2;display:flex;align-items:center;gap:8px;min-height:52px;border:2px solid var(--c);border-radius:16px;background:#fff;color:#121514;font-weight:800;font-size:15px;padding:0 10px;text-align:left}
 .add-type i{width:22px;height:22px;border-radius:50%;background:var(--c);flex:none;display:grid;place-items:center;color:var(--k)}
 .add-type i svg{width:16px;height:16px;display:none}
 .add-type[aria-pressed=true]{background:var(--c);color:var(--k)}

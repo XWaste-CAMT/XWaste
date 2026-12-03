@@ -54,6 +54,7 @@
 .legend-detail .chip-ex{justify-content:flex-start;border-radius:16px;padding:9px 14px 9px 10px;font-size:16px}
 .legend-detail .chip-ex svg{width:22px;height:22px}
 .chip-ex{display:flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:4px 9px 4px 6px;font-size:13px;font-weight:600;color:var(--ink)}
+.chip-ex span{overflow-wrap:anywhere}
 .chip-ex svg{width:16px;height:16px;flex:none}
 .chips{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;width:100%}
 .chips li{display:flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:3px 7px 3px 5px;font-size:12px;font-weight:600;min-width:0}
@@ -78,14 +79,14 @@
 .r-photo{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:none;border:3px solid rgba(255,255,255,.7)}
 .r-item{display:flex;gap:8px;align-items:center;color:var(--ink)}
 .r-item>svg{width:28px;height:28px;flex:none}
-.r-item b{display:block;font-size:18px;line-height:1.15}.r-item span{display:block;font-size:14px;font-weight:700;opacity:.85}
+.r-item b{overflow-wrap:anywhere;display:block;font-size:18px;line-height:1.15}.r-item span{display:block;font-size:14px;font-weight:700;opacity:.85}
 .r-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
 .r-bin svg{width:132px;height:132px;stroke-width:1.6}
-.r-name{font-size:clamp(40px,12vw,64px);line-height:.95;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
-.r-put{margin:0;font-size:20px;font-weight:700}
+.r-name{overflow-wrap:anywhere;font-size:clamp(40px,12vw,64px);line-height:.95;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.r-put{margin:0;font-size:20px;font-weight:700;overflow-wrap:anywhere}
 .r-put.r-stat{font-size:17px;font-weight:600;margin-top:6px}
 .outcome .r-name{text-transform:none;font-size:clamp(30px,9vw,52px);overflow-wrap:anywhere}
-.outcome .r-put{white-space:nowrap;font-size:18px}   /* each congratulation line stays on one line */
+.outcome .r-put{font-size:18px;overflow-wrap:anywhere}   /* long translated lines wrap instead of running off the screen */
 .r-actions{display:grid;gap:12px}
 .r-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:20px;font-size:19px;font-weight:800;width:100%}
 .r-btn svg{width:26px;height:26px}
@@ -97,7 +98,7 @@
 .pick button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;
   border:3px solid transparent;border-radius:18px;background:var(--c);color:var(--ink);padding:12px 14px}
 .pick button svg{grid-row:span 2;width:40px;height:40px}
-.pick b{font-size:20px}.pick small{font-size:14px;font-weight:600;opacity:.85}
+.pick b{font-size:20px;overflow-wrap:anywhere}.pick small{font-size:14px;font-weight:600;opacity:.85}
 .pick button.likely{border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
 .pick button:not(.likely){opacity:.8}
 
