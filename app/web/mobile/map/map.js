@@ -19,10 +19,14 @@ const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" ta
 const directionsUrl = b => `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}&travelmode=walking`;
 
 let map = null, userMarker = null, markers = null, line = null, tilesWarned = false;
+let binsLoading = true;   // until the first bins request has answered (success or failure): the sheet shows a skeleton
 let bins = [], selId = null, fromCenter = true, lastFetchPos = null, unwatch = null;
 /* What the sheet shows. 'bin': a bin's card (the first bin if none is picked). 'form': the report form for formBin
    (null = this spot). 'sent': the confirmation. 'mine': your reports. Unsent drafts are kept per target. */
 let mode = 'bin', formBin = null, sentInfo = null, mineRows = null;
+/* 'add': the add-a-bin form (draft in addDraft). 'added': its confirmation. */
+const newAdd = () => ({ types: [], name: '', sending: false });
+let addDraft = newAdd();
 const drafts = new Map();
 
 const root = () => $('#s-map');
@@ -43,21 +47,25 @@ export function initMap() {
     <div id="lmap" class="lmap" role="region" aria-label="Map"></div>
     <div class="chips-bar" id="mapChips" role="group"></div>
     <button class="fab" id="locate" aria-label="${esc(t('loc_retry'))}" title="${esc(t('loc_retry'))}">${icon('locate')}</button>
+    <button class="add-btn" id="addBtn" aria-label="${esc(t('add_here'))}" title="${esc(t('add_here'))}">${icon('plus', '', 2.6)}</button>
     <button class="spot-btn" id="spotBtn" aria-label="${esc(t('report_here'))}" title="${esc(t('report_here'))}">${icon('flag')}</button>
-    <div class="sheet" id="sheet"></div></div>`;
+    <div class="sheet" id="sheet"></div>
+    <button class="reports-pill" id="reportsPill" hidden>${icon('flag')}${esc(t('your_reports'))}</button></div>`;
   $('#mapChips').onclick = e => {
     const b = e.target.closest('button[data-t]'); if (!b) return;
     S.scanType = b.dataset.t; selId = null; mode = 'bin'; refresh();
   };
   $('#locate').onclick = locate;
+  $('#reportsPill').onclick = openMine;
   $('#spotBtn').onclick = () => openForm(null);
+  $('#addBtn').onclick = openAdd;
   $('#sheet').onclick = onSheet;
   // The locate and report buttons ride just above the sheet, so they stay visible and in thumb reach whatever its height.
   const wrap = root().querySelector('.map-wrap');
   const place = () => wrap.style.setProperty('--sh', $('#sheet').offsetHeight + 'px');
   if (window.ResizeObserver) new ResizeObserver(place).observe($('#sheet'));
   place();
-  $('#sheet').oninput = e => { if (e.target.id === 'rpNote') draftFor(formBin).note = e.target.value; };
+  $('#sheet').oninput = e => { if (e.target.id === 'rpNote') draftFor(formBin).note = e.target.value; if (e.target.id === 'addName') addDraft.name = e.target.value; };
   $('#repIn').onchange = onPhoto;
   $('#repGal').onchange = onPhoto;
 }
@@ -81,6 +89,7 @@ function ensureMap() {
   if (map) { map.invalidateSize(); return; }
   map = L.map($('#lmap'), { center: ll(origin()), zoom: 16, zoomControl: false, attributionControl: false,
     touchZoom: true, doubleClickZoom: true });   // no +/- buttons: people pinch or double-tap
+  map.on('click', () => { if (mode === 'bin' && selId) { selId = null; sheet(); drawMarkers(); drawWay(); } });   // tap empty map: close the card
   L.control.attribution({ position: 'topleft', prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' })
     .addAttribution(ATTRIBUTION).addTo(map);
   L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION })
@@ -101,10 +110,12 @@ async function refresh({ fit = true } = {}) {
   const o = origin();
   fromCenter = !S.pos;
   lastFetchPos = S.pos ? { ...S.pos } : null;
+  if (binsLoading) sheet();   // show the skeleton while the first request is out
   try {
     bins = await api(`/api/bins?lat=${o.lat}&lng=${o.lng}${S.scanType ? '&type=' + S.scanType : ''}&limit=40`);
   } catch (e) { bins = []; toast(t('server_down'), true); }
-  if (mode === 'bin' && !bins.find(b => b.id === selId)) selId = bins[0]?.id ?? null;
+  binsLoading = false;
+  if (mode === 'bin' && !bins.find(b => b.id === selId)) selId = null;   // no card until a bin is tapped
   sheet(); drawMarkers();
   if (fit) showWay(); else drawWay();
 }
@@ -158,8 +169,12 @@ function sheet() {
   const el = $('#sheet');
   const changed = el.dataset.mode !== mode;   // a new view starts at the top, not where the last one was scrolled to
   el.dataset.mode = mode;
-  el.classList.toggle('tall', mode === 'form' || mode === 'mine');
-  el.innerHTML = mode === 'form' ? formView() : mode === 'sent' ? sentView() : mode === 'mine' ? mineView() : binView();
+  // Bins are on the map but no card shows until one is tapped. The Your reports pill stands in for the card then.
+  const waiting = mode === 'bin' && !selId && bins.length > 0;
+  el.hidden = waiting;
+  $('#reportsPill').hidden = !waiting;
+  el.classList.toggle('tall', mode === 'form' || mode === 'mine' || mode === 'add');
+  el.innerHTML = mode === 'add' ? addView() : mode === 'added' ? addedView() : mode === 'form' ? formView() : mode === 'sent' ? sentView() : mode === 'mine' ? mineView() : binView();
   if (changed) el.scrollTop = 0;
 }
 
@@ -168,6 +183,9 @@ function binView() {
     ? `<div class="note warn">${icon('locate')}<span>${esc(geoError === 'insecure' ? t('loc_off') + ' (HTTPS)' : t('loc_off'))} ${esc(t('loc_from_center'))}</span><button class="link" id="locBtn">${esc(t('loc_retry'))}</button></div>`
     : '';
   const myReports = `<button class="btn ghost" id="mineBtn">${icon('flag')}${esc(t('your_reports'))}</button>`;
+  if (binsLoading) return `${locNote}<div class="near" aria-busy="true"><i class="skel skel-line" style="width:40%;height:12px"></i>
+    <i class="skel skel-line" style="width:70%;height:20px;margin-top:10px"></i><i class="skel skel-line" style="width:50%;margin-top:10px"></i>
+    <i class="skel skel-block" style="height:44px;border-radius:12px;margin-top:14px"></i></div>${myReports}`;
   if (!bins.length) return `${locNote}<div class="near empty">${icon('pin')}<p>${esc(t('no_bins_' + (S.scanType || 'all')))}</p></div>${myReports}`;
   const b = bins.find(x => x.id === selId) || bins[0];
   const isNearest = b.id === bins[0].id;
@@ -177,6 +195,7 @@ function binView() {
     <div class="near">
       ${title ? `<small class="eyebrow">${esc(title)}</small>` : ''}
       <h2>${esc(b.name)}</h2>
+      ${b.source === 'sample' || b.source === 'user' ? `<span class="srctag">${esc(t('tag_' + b.source))}</span>` : ''}
       <div class="takes">${b.types.map(k => `<span class="tchip" style="--c:${S.cfg.bins[k].color};--ink:${S.cfg.bins[k].ink}">${esc(bname(k))}</span>`).join('')}</div>
       <p class="dist">${icon('walk')}<b>${esc(t('walk', { m: walkMin(b.distance_m) }))}</b><span>· ${esc(fmtDist(b.distance_m))} · ${esc(t('approx'))}</span></p>
       ${b.open_issues.length ? `<div class="note bad">${icon('warn')}<span>${esc(t('has_issue', { p: b.open_issues.map(k => t('p_' + k)).join(', ') }))}</span></div>` : ''}
@@ -188,6 +207,34 @@ function binView() {
     ${myReports}
     ${others.length ? `<h3>${esc(t('others'))}</h3><ul class="blist">${others.map(x => `<li><button data-id="${x.id}">${dots(x.types)}<span>${esc(x.name)}${x.open_issues.length ? ` <em>${icon('warn')}</em>` : ''}</span><b>${esc(fmtDist(x.distance_m))}</b></button></li>`).join('')}</ul>` : ''}
     ${bins.some(x => x.source === 'osm') ? `<p class="credit">${esc(t('osm_credit'))}</p>` : ''}`;
+}
+
+/* The add-a-bin form: the visitor's own position, the bin types here (at least one), an optional name. */
+function addView() {
+  const d = addDraft, canSave = d.types.length && S.pos && !d.sending;
+  const noFix = S.pos ? '' :
+    `<div class="note warn">${icon('locate')}<span>${esc(t('add_need_loc'))}${geoError === 'insecure' ? ' (HTTPS)' : ''}</span><button type="button" class="link" id="addLoc">${esc(t('loc_retry'))}</button></div>`;
+  return `<div class="rp">
+    ${R.headHtml(t('add_h'))}
+    <div class="rp-for">${icon('locate')}<div><b>${esc(t('add_at'))}</b>${S.pos ? `<small>±${Math.round(S.pos.acc)} m</small>` : ''}</div></div>
+    ${noFix}
+    <h3>${esc(t('add_types'))}</h3>
+    <div class="add-types">${Object.entries(S.cfg.bins).map(([k, b]) =>
+      `<button type="button" class="add-type" data-k="${k}" aria-pressed="${d.types.includes(k)}" style="--c:${b.color};--k:${b.ink}"><i>${icon('check', '', 3)}</i><span>${esc(bname(k))}</span></button>`).join('')}</div>
+    ${d.types.length ? '' : `<p class="sub">${esc(t('add_pick'))}</p>`}
+    <label class="rp-label" for="addName">${esc(t('add_name'))}</label>
+    <input type="text" id="addName" maxlength="80" value="${esc(d.name)}" placeholder="${esc(t('add_name_ph'))}" autocomplete="off">
+    <button type="button" class="btn big" id="addSave" ${canSave ? '' : 'disabled'}>${icon('plus', '', 2.6)}${esc(d.sending ? t('sending') : t('add_save'))}</button>
+  </div>`;
+}
+
+function addedView() {
+  return `<div class="rp rp-done">
+    <span class="rp-tick">${icon('check', '', 3)}</span>
+    <h2>${esc(t('add_done_h'))}</h2>
+    <p>${esc(t('add_done'))}</p>
+    <button type="button" class="btn big" id="addDone">${esc(t('done'))}</button>
+  </div>`;
 }
 
 function formView() {
@@ -209,11 +256,19 @@ function onSheet(e) {
   const x = e.target.closest('button'); if (!x) return;
   const d = x.dataset;
   if (x.closest('.blist')) return selectBin(+d.id);
+  if (x.classList.contains('add-type')) {
+    const l = addDraft.types, i = l.indexOf(d.k);
+    if (i < 0) l.push(d.k); else l.splice(i, 1);
+    return sheet();
+  }
   if (x.classList.contains('rp-type')) { draftFor(formBin).type = d.k; return sheet(); }
   switch (x.id) {
     case 'locBtn': case 'rpLoc': return locate();
     case 'repBtn': { const b = bins.find(v => v.id === +d.id); if (b) openForm(b); return; }
     case 'mineBtn': case 'rpMine': return openMine();
+    case 'addLoc': return getPosition(8000);
+    case 'addSave': return submitAdd();
+    case 'addDone': mode = 'bin'; return sheet();
     case 'rpBack': mode = 'bin'; return sheet();
     case 'rpDone': mode = 'bin'; sentInfo = null; return sheet();
     case 'rpCam': return $('#repIn').click();
@@ -230,6 +285,35 @@ function openForm(b) {
   mode = 'form'; formBin = b; selId = b ? b.id : null;
   sheet(); drawMarkers(); showWay();
   if (!b && !S.pos) getPosition(8000);
+}
+
+/* The + button: add a bin at the visitor's own position. */
+function openAdd() {
+  mode = 'add'; addDraft = newAdd();
+  sheet();
+  if (!S.pos) getPosition(8000);
+}
+
+async function submitAdd() {
+  const d = addDraft;
+  if (d.sending || !d.types.length || !S.pos) return;
+  d.sending = true; sheet();
+  let bin = null;
+  try {
+    bin = await api('/api/bins/suggest', { method: 'POST', body: { lat: S.pos.lat, lng: S.pos.lng, types: d.types, name: d.name.trim() } });
+    addDraft = newAdd();
+    selId = bin.id; mode = 'added'; sheet();
+  } catch (e) {
+    d.sending = false;
+    if (e.status === 409 && e.data?.bin) {   // a bin is already here: show that one
+      bin = e.data.bin; toast(t('add_dup')); addDraft = newAdd(); selId = bin.id; mode = 'bin'; sheet();
+    } else {
+      if (mode === 'add') sheet();
+      toast(e.status === 400 && /outside/.test(e.message) ? t('add_outside') : e.status === 429 ? t('add_limit') : t('add_failed', { e: e.message }), true);
+      return;
+    }
+  }
+  await refresh();   // reload the bins (the new pin, the selected card)
 }
 
 async function openMine() {
@@ -279,10 +363,14 @@ export async function enterMap() {
   });
   getPosition(6000);
 }
+/** Open the "Your reports" list in the sheet (the Profile tab links here, after switching to the map). */
+export const showMyReports = openMine;
 export function leaveMap() { unwatch?.(); unwatch = null; }
 export function renderMapText() {
   $('#spotBtn').setAttribute('aria-label', t('report_here'));
   $('#spotBtn').title = t('report_here');
+  $('#addBtn').setAttribute('aria-label', t('add_here'));
+  $('#addBtn').title = t('add_here');
   $('#locate').title = t('loc_retry');
   $('#locate').setAttribute('aria-label', t('loc_retry'));
   if (S.screen === 'map') { chips(); sheet(); }

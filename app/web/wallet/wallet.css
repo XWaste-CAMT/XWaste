@@ -19,6 +19,7 @@ select{height:44px;border-radius:22px;border:1px solid var(--line);background:#f
 .banner .ic svg{width:24px}
 .banner b{display:block;font-size:20px;line-height:1.2}.banner span{font-size:15px}
 .bal{background:var(--dark);color:#F5F7F4;border-radius:24px;padding:20px}
+.bal .skel{background:#2A302D}.bal .skel::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent)}
 .bal small{font-size:15px;color:#A8B3AD}
 .bal #bal{display:block;font-size:64px;font-weight:800;line-height:1;letter-spacing:-.02em;margin-top:4px}
 .bal p{margin:16px 0 8px;font-size:15px}.bal p b{font-weight:800}
@@ -45,3 +46,6 @@ h2{margin:6px 0 0;font-size:20px}
 .code b{font-size:clamp(40px,13vw,54px);font-weight:800;letter-spacing:.14em;background:#fff;border-radius:18px;padding:14px 18px}
 .tfoot{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
 .done{height:56px;border-radius:18px;border:0;background:#F5F7F4;color:var(--ink);font-size:18px;font-weight:800}
+
+/* the app icon in the header */
+.brand-img{width:32px;height:32px;border-radius:9px;flex:none}

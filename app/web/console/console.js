@@ -58,7 +58,7 @@ function onPeriod(e) {
 }
 
 (async () => {
-  $('#logo').innerHTML = icon('logo', '', 2.2); $('#extIcon2').innerHTML = icon('external');
+  $('#extIcon2').innerHTML = icon('external');
   try { C.cfg = await api('/api/config'); } catch { document.body.innerHTML = '<p style="padding:40px">Cannot reach the server. Start it with python3 app/server.py</p>'; return; }
   build();
   document.addEventListener('click', onPeriod);

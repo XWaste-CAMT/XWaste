@@ -217,6 +217,52 @@
       ],
       "weight_g": 4
     },
+    "battery": {
+      "bin": "hazardous",
+      "co2_saved_g": 0,
+      "icon": "battery",
+      "name": {
+        "en": "Battery",
+        "th": "ถ่านไฟฉาย / แบตเตอรี่",
+        "zh": "电池",
+        "ko": "건전지"
+      },
+      "prompts": [
+        "a battery",
+        "an AA battery",
+        "a button cell battery"
+      ]
+    },
+    "light_bulb": {
+      "bin": "hazardous",
+      "co2_saved_g": 0,
+      "icon": "bulb",
+      "name": {
+        "en": "Light bulb or tube",
+        "th": "หลอดไฟ",
+        "zh": "灯泡 / 灯管",
+        "ko": "전구 / 형광등"
+      },
+      "prompts": [
+        "a fluorescent light tube",
+        "a light bulb"
+      ]
+    },
+    "aerosol_can": {
+      "bin": "hazardous",
+      "co2_saved_g": 0,
+      "icon": "spray",
+      "name": {
+        "en": "Spray can or chemicals",
+        "th": "สเปรย์ / สารเคมี",
+        "zh": "喷雾罐 / 化学品",
+        "ko": "스프레이 / 화학제품"
+      },
+      "prompts": [
+        "an aerosol spray can",
+        "a bottle of household cleaner"
+      ]
+    },
     "unknown": {
       "bin": null,
       "icon": "unknown",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recycle Smart local server: static files + JSON API + SQLite. Standard library only.
+"""WasteGuide local server: static files + JSON API + SQLite. Standard library only.
 
 Run:  python3 app/server.py   then open http://localhost:8000/app (mobile app) and http://localhost:8000/console (staff)
 Env:  PORT (default 8000), HOST (default 0.0.0.0 so phones on the same Wi-Fi can reach the wallet page)
@@ -35,7 +35,7 @@ def main():
         srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
         scheme = "https"
     ip = lan_ip()
-    print(f"Recycle Smart running.\n  Mobile app:     {scheme}://localhost:{PORT}/app\n  Staff console:  {scheme}://localhost:{PORT}/console\n"
+    print(f"WasteGuide running.\n  Mobile app:     {scheme}://localhost:{PORT}/app\n  Staff console:  {scheme}://localhost:{PORT}/console\n"
           f"  Phones on the same Wi-Fi: {scheme}://{ip}:{PORT}/app  (location needs HTTPS on a phone, see README)\n"
           f"  Data: {DB_PATH}\nPress Ctrl+C to stop.")
     try:

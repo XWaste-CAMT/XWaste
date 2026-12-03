@@ -21,6 +21,12 @@ export const PREV = { 1: 'yesterday', 7: 'previous 7 days', 30: 'previous 30 day
 export const kpi = ({ label, value, note = '', href, warn, delta }) => `<${href ? `a href="${href}"` : 'div'} class="kpi ${warn ? 'warn' : ''}">
   <span>${esc(label)}</span><b>${esc(value)}</b>${delta ? `<em class="delta ${delta.good == null ? '' : delta.good ? 'up' : 'down'}">${esc(delta.text)}</em>` : ''}<small>${esc(note)}</small></${href ? 'a' : 'div'}>`;
 
+/* Loading placeholders (shared .skel styles): they sit inside a container until the real markup replaces them.
+   clearSkel() removes any left in a tab when its first load failed, so no placeholder stays on screen. */
+export const skelKpis = n => Array.from({ length: n }, () => `<div class="kpi" data-skel aria-busy="true"><i class="skel skel-line" style="width:55%"></i><i class="skel skel-block" style="width:40%;height:34px;margin:10px 0"></i><i class="skel skel-line" style="width:70%;height:12px"></i></div>`).join('');
+export const skelRows = (n, h = 18) => Array.from({ length: n }, (_, i) => `<i class="skel skel-line" data-skel style="height:${h}px;margin:12px 0;width:${100 - (i % 3) * 12}%"></i>`).join('');
+export const clearSkel = id => document.querySelectorAll(`#v-${id} [data-skel]`).forEach(e => e.remove());
+
 /** Stacked bars, one column per entry of cols ({ label, v: { bin: n } }), coloured by bin. */
 export function stackedBars(cols) {
   const keys = Object.keys(C.cfg.bins), tot = v => keys.reduce((a, k) => a + (v[k] || 0), 0);

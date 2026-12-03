@@ -12,6 +12,14 @@ def new_wallet():
     return get_wallet(wid)
 
 
+def credit_wallet(c, wid, points):
+    """Add points to a wallet on an open connection. Returns the new balance, or None if there is no such wallet."""
+    if not isinstance(wid, str) or not c.execute("SELECT 1 FROM wallets WHERE id=?", (wid,)).fetchone():
+        return None
+    c.execute("UPDATE wallets SET points=points+? WHERE id=?", (points, wid))
+    return c.execute("SELECT points FROM wallets WHERE id=?", (wid,)).fetchone()["points"]
+
+
 def get_wallet(wid):
     with db() as c:
         w = c.execute("SELECT id,points FROM wallets WHERE id=?", (wid,)).fetchone()

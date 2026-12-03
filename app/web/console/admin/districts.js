@@ -5,11 +5,11 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './districts.css';
 import { esc } from '../../shared/api.js';
-import { $, C, periodSeg, onData, loadData, PERIOD } from '../state.js';
+import { $, C, periodSeg, onData, loadData, PERIOD, skelRows, clearSkel } from '../state.js';
 
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
-const RAMP = ['#E3F1E8', '#B5DCC4', '#7FC09A', '#3F9C6B', '#0E6B3C']; // light to dark green
+const RAMP = ['#FFF3B0', '#FDBE5C', '#F26B38', '#C2185B', '#4A0F6B']; // low to high: yellow, orange, red-orange, magenta, deep purple
 const CITY = 'Mueang Chiang Mai';
 // The city and the districts around it: the map may pan over these, and they are drawn in full colour.
 const NEAR = [CITY, 'Mae Rim', 'Hang Dong', 'San Sai', 'San Kamphaeng', 'Saraphi', 'Doi Saket', 'San Pa Tong', 'Mae On', 'Samoeng'];
@@ -37,7 +37,7 @@ const html = () => `
     <div class="dist">
       <div class="mapwrap"><div id="dMap" role="img" aria-label="Map of Chiang Mai districts and tourist zones"></div><div class="mlegend" id="dLegend"></div></div>
       <div>
-        <div class="dtable" id="dTable"></div>
+        <div class="dtable" id="dTable">${skelRows(6, 24)}</div>
         <label class="hint showall"><input type="checkbox" id="dAll"> Show districts with no activity</label>
       </div>
     </div>
@@ -107,7 +107,7 @@ function renderMap() {
   layer = L.geoJSON(C.geo, {
     style: f => {
       const n = f.properties.name_en, d = distOf(n), near = NEAR.includes(n), on = hl === n;
-      return { fillColor: colorFor(d ? m.get(d) : null, br), fillOpacity: near ? .72 : .25, color: on ? '#121514' : '#fff', weight: on ? 3 : 1.2 };
+      return { fillColor: colorFor(d ? m.get(d) : null, br), fillOpacity: near ? .85 : .25, color: on ? '#121514' : '#fff', weight: on ? 3 : 1.2 };
     },
     onEachFeature: (f, l) => {
       const n = f.properties.name_en; byName[n] = l;
@@ -156,7 +156,7 @@ function renderTable() {
 }
 
 function render() { if (visible() && C.dash) { renderMap(); renderTable(); } }
-async function show() { try { await loadData(); } catch (e) { if (e.status !== 401) $('#dNote').textContent = 'Could not load: ' + e.message; } }
+async function show() { try { await loadData(); } catch (e) { if (e.status !== 401) { clearSkel('districts'); $('#dNote').textContent = 'Could not load: ' + e.message; } } }
 
 function init() {
   onData(render);

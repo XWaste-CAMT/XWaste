@@ -1,6 +1,6 @@
 /* Scan screen: the home with its bin legend, the camera frame, the analysing, result, outcome and "unsure" screens. */
 /* scan home: heading and bin cards on top, buttons at the bottom in the thumb zone */
-.scan-home{display:flex;flex-direction:column;min-height:100%;gap:14px;padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px))}
+.scan-home{position:relative;display:flex;flex-direction:column;min-height:100%;gap:14px;padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px))}
 .sh-mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .vf-wrap{flex:1;min-height:120px;width:100%;position:relative}
 .vf{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:1;max-width:100%;border-radius:26px;background:rgba(14,107,60,.06);overflow:hidden}
@@ -25,11 +25,35 @@
 .ai svg{width:16px;height:16px}.ai.ok{color:var(--brand)}.ai.bad{color:var(--bad)}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--brand);animation:spin .8s linear infinite;display:inline-block}
 @keyframes spin{to{transform:rotate(360deg)}}
-.legend3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:10px}
-.legend-bin{background:var(--tint);color:var(--tink);border-radius:16px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.lb-dot{width:46px;height:46px;border-radius:50%;background:var(--c);color:var(--ink);display:grid;place-items:center}
-.lb-dot svg{width:26px;height:26px}
-.legend-bin b{font-size:13px;letter-spacing:.02em;text-align:center}
+.legend3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;margin-top:10px}
+.legend-bin{background:var(--tint);color:var(--tink);border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.legend-bin:focus-visible{outline:3px solid var(--tink);outline-offset:2px}
+.lb-dot{width:56px;height:56px;border-radius:50%;background:var(--c);color:var(--ink);display:grid;place-items:center}
+.lb-dot svg{width:30px;height:30px}
+.lb-more{display:none;flex-direction:column;align-items:center;gap:6px;width:100%}
+.legend-bin b{font-size:15px;letter-spacing:.02em;text-align:center}
+.legend-bin b{display:none}
+.legend-bin.open{outline:3px solid var(--tink);outline-offset:-3px}
+/* The bin row with its examples overlay. Opening a bin fades the others and lays a frosted panel over the row,
+   Apple-style. The panel is absolutely placed, so the frame and the buttons below never change size. */
+.legend-wrap{position:relative}
+.legend-bin{transition:opacity .25s ease}
+.legend-wrap.has-open .legend-bin:not(.open){opacity:.4}
+/* The examples panel: a square, centred on the phone screen, over the dimmed screen. Opened and closed by scan.js. */
+/* The blurred, faded background. The blur stays put and only the opacity animates (scan.js), so it does not flicker. */
+.legend-scrim{position:absolute;inset:0;z-index:1001;background:rgba(244,245,241,.42);-webkit-backdrop-filter:blur(10px) saturate(1.05);backdrop-filter:blur(10px) saturate(1.05)}
+.legend-scrim[hidden]{display:none}
+.legend-detail{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(76%,300px);aspect-ratio:1;z-index:1002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px 18px;border-radius:30px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.22);cursor:pointer;transform-origin:center}
+.legend-detail[hidden]{display:none}
+.ld-head{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ld-head .lb-dot{width:64px;height:64px}
+.ld-head .lb-dot svg{width:32px;height:32px}
+.legend-detail b{font-size:20px;letter-spacing:.02em;color:var(--tink)}
+.legend-detail .chips{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:8px}
+.legend-detail .chip-ex{justify-content:flex-start;border-radius:16px;padding:9px 14px 9px 10px;font-size:16px}
+.legend-detail .chip-ex svg{width:22px;height:22px}
+.chip-ex{display:flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:4px 9px 4px 6px;font-size:13px;font-weight:600;color:var(--ink)}
+.chip-ex svg{width:16px;height:16px;flex:none}
 .chips{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;width:100%}
 .chips li{display:flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:3px 7px 3px 5px;font-size:12px;font-weight:600;min-width:0}
 .chips li svg{width:15px;height:15px;flex:none}
@@ -60,6 +84,7 @@
 .r-put{margin:0;font-size:20px;font-weight:700}
 .r-put.r-stat{font-size:17px;font-weight:600;margin-top:6px}
 .outcome .r-name{text-transform:none;font-size:clamp(30px,9vw,52px);overflow-wrap:anywhere}
+.outcome .r-put{white-space:nowrap;font-size:18px}   /* each congratulation line stays on one line */
 .r-actions{display:grid;gap:12px}
 .r-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:20px;font-size:19px;font-weight:800;width:100%}
 .r-btn svg{width:26px;height:26px}
@@ -74,3 +99,6 @@
 .pick b{font-size:20px}.pick small{font-size:14px;font-weight:600;opacity:.85}
 .pick button.likely{border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
 .pick button:not(.likely){opacity:.8}
+
+/* the small label above the bin row */
+.sh-label{margin:0 0 -6px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}

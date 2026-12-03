@@ -92,7 +92,7 @@
         "a green waste bin"
       ],
       "icons": [
-        "peel",
+        "sprout",
         "food"
       ],
       "chips": [
@@ -175,6 +175,70 @@
             "th": "โฟม",
             "zh": "泡沫盒",
             "ko": "스티로폼"
+          }
+        }
+      ]
+    },
+    "hazardous": {
+      "color": "#D32F2F",
+      "ink": "#FFFFFF",
+      "tint": "#FDE2E0",
+      "tint_ink": "#8A1F12",
+      "name": {
+        "en": "HAZARDOUS",
+        "th": "อันตราย",
+        "zh": "有害垃圾",
+        "ko": "유해"
+      },
+      "hint": {
+        "en": "Batteries · Bulbs · Aerosols",
+        "th": "ถ่าน · หลอดไฟ · สเปรย์",
+        "zh": "电池 · 灯管 · 喷雾罐",
+        "ko": "건전지 · 형광등 · 스프레이"
+      },
+      "colour_name": {
+        "en": "red",
+        "th": "สีแดง",
+        "zh": "红色",
+        "ko": "빨간색"
+      },
+      "check_prompts": [
+        "a red hazardous waste bin",
+        "a red bin with a warning symbol",
+        "a red waste bin"
+      ],
+      "icons": [
+        "hazard",
+        "battery",
+        "bulb",
+        "spray"
+      ],
+      "chips": [
+        {
+          "icon": "battery",
+          "name": {
+            "en": "Battery",
+            "th": "ถ่าน",
+            "zh": "电池",
+            "ko": "건전지"
+          }
+        },
+        {
+          "icon": "bulb",
+          "name": {
+            "en": "Bulb",
+            "th": "หลอดไฟ",
+            "zh": "灯管",
+            "ko": "형광등"
+          }
+        },
+        {
+          "icon": "spray",
+          "name": {
+            "en": "Spray",
+            "th": "สเปรย์",
+            "zh": "喷雾罐",
+            "ko": "스프레이"
           }
         }
       ]
